@@ -1211,7 +1211,7 @@
             <div class="panel-header">
               <div class="panel-title">
                 <i class="fas fa-crown" style="color:#e0a800;"></i>
-                <span>รายชื่อสมาชิก & ตรวจสอบสลิปโอนเงิน (299 บาท)</span>
+                <span>รายชื่อสมาชิก & ตรวจสอบสลิปโอนเงิน (99฿ รายปี / 299฿ ถาวร)</span>
               </div>
               <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
                 <select id="memberStatusFilter" class="filter-select" onchange="renderMembersTable()">
@@ -3019,8 +3019,8 @@
 
     function updateMembersKpi() {
       const total = allMembers.length;
-      const pendingSlips = allMembers.filter(m => !m.proApproved && m.status === 'slip_submitted').length;
-      const approved = allMembers.filter(m => m.proApproved === true).length;
+      const pendingSlips = allMembers.filter(m => m.status === 'slip_submitted').length;
+      const approved = allMembers.filter(m => m.proApproved === true || m.annualApproved === true).length;
 
       const elTotal = document.getElementById('kpiMembersTotal');
       const elPending = document.getElementById('kpiMembersPendingSlips');
@@ -3038,12 +3038,135 @@
       }
     }
 
+    function buildGmailComposeUrl(toEmail, subject, body) {
+      const params = new URLSearchParams({
+        view: 'cm',
+        fs: '1',
+        to: toEmail || '',
+        su: subject || '',
+        body: body || ''
+      });
+      return `https://mail.google.com/mail/?${params.toString()}`;
+    }
+
+    window.openGmailSendAnnualKey = async function(uid) {
+      const m = allMembers.find(x => x.id === uid);
+      if (!m || !m.annualKey) {
+        alert('ไม่พบรหัสคีย์รายปีของสมาชิกคนนี้');
+        return;
+      }
+      const expStr = m.annualExpiresAt
+        ? new Date(m.annualExpiresAt).toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })
+        : '365 วัน';
+      const subject = `[Mix Practice Studio Pro] รหัสเปิดใช้งาน Pro รายปี (365 วัน) ของคุณพร้อมแล้ว!`;
+      const body = [
+        `สวัสดีคุณ ${m.displayName || 'สมาชิก'},`,
+        ``,
+        `ขอบคุณที่สนับสนุน Mix Practice Studio (แพ็กเกจ Pro รายปี 99 บาท)`,
+        `แอดมินได้ตรวจสอบสลิปและอนุมัติสิทธิ์ให้เรียบร้อยแล้วครับ`,
+        ``,
+        `🔑 รหัสเปิดใช้งาน (Serial Key 365 วัน):`,
+        `${m.annualKey}`,
+        `วันหมดอายุ: ${expStr}`,
+        ``,
+        `📌 วิธีใส่รหัสในแอป:`,
+        `1. เปิดแอป Mix Practice Studio (Windows / macOS / iOS)`,
+        `2. ไปที่เมนู Setup / อัปเกรด Pro`,
+        `3. วางรหัส ${m.annualKey} แล้วกด "เปิดใช้งาน"`,
+        ``,
+        `คุณสามารถดูรหัสนี้ย้อนหลังได้ตลอดเวลาที่หน้าเว็บ: https://pad-mix.web.app`,
+        ``,
+        `ขอให้สนุกกับการฝึกมิกซ์เสียงครับ!`,
+        `ทีมผู้พัฒนา Mix Practice Studio`
+      ].join('\n');
+
+      window.open(buildGmailComposeUrl(m.email, subject, body), '_blank', 'noopener');
+      try {
+        await setDoc(doc(db, 'members', uid), {
+          annualEmailSent: true,
+          annualEmailSentAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (_) {}
+    };
+
+    window.openGmailNotifyLifetime = function(uid) {
+      const m = allMembers.find(x => x.id === uid);
+      if (!m) return;
+      const subject = `[Mix Practice Studio Pro] อนุมัติสิทธิ์ Pro ถาวรเรียบร้อยแล้ว!`;
+      const body = [
+        `สวัสดีคุณ ${m.displayName || 'สมาชิก'},`,
+        ``,
+        `ขอบคุณที่สนับสนุน Mix Practice Studio Pro (ถาวร 299 บาท)`,
+        `แอดมินได้อนุมัติสิทธิ์ให้บัญชี ${m.email} เรียบร้อยแล้วครับ`,
+        ``,
+        `คุณสามารถเข้าหน้าเว็บ https://pad-mix.web.app (ล็อกอินด้วยบัญชีนี้)`,
+        `แล้วกดดาวน์โหลดแอปตัว Pro ได้ครบทั้ง Windows, macOS, Android และ iOS ได้ทันทีครับ!`,
+        ``,
+        `ขอให้สนุกกับการฝึกมิกซ์เสียงครับ`,
+        `ทีมผู้พัฒนา Mix Practice Studio`
+      ].join('\n');
+      window.open(buildGmailComposeUrl(m.email, subject, body), '_blank', 'noopener');
+    };
+
+    window.approveMemberAnnualPro = async function(uid, email, displayName) {
+      if (!isFirebaseAdmin(currentAdminUser)) {
+        alert('กรุณายืนยันตัวตนด้วย Google Admin ก่อนครับ');
+        return;
+      }
+      const existing = allMembers.find(x => x.id === uid);
+      const reuseKey = existing?.annualKey || '';
+      const confirmMsg = reuseKey
+        ? `ยืนยันอนุมัติสิทธิ์ Pro รายปี (99฿) ให้ "${email}" (ใช้รหัสเดิม ${reuseKey}) ใช่หรือไม่?`
+        : `ยืนยันอนุมัติสิทธิ์ Pro รายปี (99฿ / 365 วัน) ให้ "${email}"?\n\nระบบจะสร้างรหัส MPS-1Y-... อัตโนมัติ แสดงบนหน้าเว็บสมาชิกทันที และเตรียมหน้าต่าง Gmail ให้กดส่งได้เลย`;
+      if (!confirm(confirmMsg)) return;
+
+      try {
+        const now = new Date();
+        const expires = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+        const key = reuseKey || generateSingleYearlyKey();
+
+        if (!reuseKey) {
+          await addDoc(collection(db, 'pro_licenses'), {
+            key,
+            durationDays: 365,
+            plan: 'annual',
+            status: 'sent',
+            customerNote: `สมาชิกเว็บ (99฿/ปี): ${displayName || ''} (${email || ''})`.trim(),
+            createdAt: now.toISOString()
+          });
+        }
+
+        await setDoc(doc(db, 'members', uid), {
+          annualApproved: true,
+          annualKey: key,
+          annualExpiresAt: expires.toISOString(),
+          annualApprovedAt: now.toISOString(),
+          annualApprovedBy: currentAdminUser.email,
+          status: 'approved',
+          rejectReason: ''
+        }, { merge: true });
+
+        window.closeSlipLightbox();
+
+        if (confirm(`✅ อนุมัติรายปีสำเร็จ!\n\nรหัสที่สร้างให้ ${email}:\n${key}\n\n(รหัสแสดงบนหน้าเว็บของสมาชิกเรียบร้อยแล้ว)\n\nต้องการเปิด Gmail เพื่อส่งรหัสนี้ไปที่ ${email} เลยหรือไม่?`)) {
+          // Ensure local member cache has the key immediately before opening Gmail
+          const idx = allMembers.findIndex(x => x.id === uid);
+          if (idx >= 0) {
+            allMembers[idx] = { ...allMembers[idx], annualApproved: true, annualKey: key, annualExpiresAt: expires.toISOString() };
+          }
+          window.openGmailSendAnnualKey(uid);
+        }
+      } catch (err) {
+        alert('❌ อนุมัติรายปีไม่สำเร็จ: ' + err.message);
+      }
+    };
+
     window.approveMemberPro = async function(uid, email) {
       if (!isFirebaseAdmin(currentAdminUser)) {
         alert('กรุณายืนยันตัวตนด้วย Google Admin ก่อนครับ');
         return;
       }
-      if (!confirm(`ยืนยันอนุมัติสิทธิ์ดาวน์โหลดตัว Pro ให้บัญชี "${email}" ใช่หรือไม่?`)) return;
+      if (!confirm(`ยืนยันอนุมัติสิทธิ์ Pro ถาวร (299฿ — ปลดล็อกดาวน์โหลดแอปตัว Pro) ให้บัญชี "${email}" ใช่หรือไม่?`)) return;
       try {
         await setDoc(doc(db, 'members', uid), {
           proApproved: true,
@@ -3053,6 +3176,9 @@
           rejectReason: ''
         }, { merge: true });
         window.closeSlipLightbox();
+        if (confirm(`✅ อนุมัติ Pro ถาวรให้ ${email} เรียบร้อยแล้ว!\n\nต้องการเปิด Gmail ส่งข้อความแจ้งเตือนลูกค้าด้วยหรือไม่?`)) {
+          window.openGmailNotifyLifetime(uid);
+        }
       } catch (err) {
         alert('❌ อนุมัติไม่สำเร็จ: ' + err.message);
       }
@@ -3067,7 +3193,6 @@
       if (reason === null) return;
       try {
         await setDoc(doc(db, 'members', uid), {
-          proApproved: false,
           status: 'rejected',
           rejectReason: reason.trim()
         }, { merge: true });
@@ -3079,12 +3204,14 @@
 
     window.revokeMemberPro = async function(uid, email) {
       if (!isFirebaseAdmin(currentAdminUser)) return;
-      if (!confirm(`ต้องการยกเลิกสิทธิ์ดาวน์โหลดตัว Pro ของ "${email}" ใช่หรือไม่?`)) return;
+      if (!confirm(`ต้องการยกเลิกสิทธิ์ Pro (ทั้งรายปีและถาวร) ของ "${email}" ใช่หรือไม่?`)) return;
       try {
         await setDoc(doc(db, 'members', uid), {
           proApproved: false,
+          annualApproved: false,
           status: 'pending'
         }, { merge: true });
+        window.closeSlipLightbox();
       } catch (err) {
         alert('❌ ยกเลิกสิทธิ์ไม่สำเร็จ: ' + err.message);
       }
@@ -3104,20 +3231,23 @@
       const m = allMembers.find(x => x.id === uid);
       if (!m || !m.slipImage) return;
       const modal = document.getElementById('slipLightboxModal');
+      const isAnnualReq = m.selectedPlan === 'annual' || Number(m.slipAmount) === 99;
       document.getElementById('slipModalTitle').textContent = `🧾 สลิปของ ${m.displayName || m.email || uid}`;
       document.getElementById('slipModalSub').textContent = `${m.email || ''} • ส่งเมื่อ ${formatDateTime(m.slipSubmittedAt)}`;
       document.getElementById('slipLightboxImg').src = m.slipImage;
       document.getElementById('slipModalMeta').innerHTML = `
+        <div><strong>แพ็กเกจที่เลือก:</strong> ${isAnnualReq ? '<span class="badge badge-info">🔑 Pro รายปี (99 บาท/ปี)</span>' : '<span class="badge badge-warning">👑 Pro ถาวร (299 บาท)</span>'}</div>
+        <div><strong>ยอดที่แจ้ง:</strong> ${Number(m.slipAmount || (isAnnualReq ? 99 : 299))} บาท</div>
         <div><strong>ช่องทางติดต่อ:</strong> ${escapeHtml(m.slipContact || '-')}</div>
         <div><strong>หมายเหตุ / เวลาโอน:</strong> ${escapeHtml(m.slipNote || '-')}</div>
-        <div><strong>ยอดที่แจ้ง:</strong> ${Number(m.slipAmount || 299)} บาท</div>
+        ${m.annualKey ? `<div><strong>รหัสคีย์ที่ได้รับ:</strong> <code style="font-weight:700; color:#155724;">${escapeHtml(m.annualKey)}</code></div>` : ''}
       `;
       const actionsEl = document.getElementById('slipModalActions');
-      actionsEl.innerHTML = m.proApproved
-        ? `<button type="button" class="btn btn-danger" onclick="revokeMemberPro('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">⛔ ยกเลิกสิทธิ์ Pro</button>
-           <button type="button" class="btn" onclick="closeSlipLightbox()">ปิด</button>`
-        : `<button type="button" class="btn btn-danger" onclick="rejectMemberSlip('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">❌ ปฏิเสธสลิป</button>
-           <button type="button" class="btn" style="background:#28a745; border-color:#28a745; color:#fff; font-weight:700;" onclick="approveMemberPro('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">✅ อนุมัติสิทธิ์ Pro ทันที</button>`;
+      actionsEl.innerHTML = `
+        <button type="button" class="btn btn-danger" onclick="rejectMemberSlip('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">❌ ปฏิเสธสลิป</button>
+        <button type="button" class="btn" style="background:#17a2b8; border-color:#17a2b8; color:#fff; font-weight:700;" onclick="approveMemberAnnualPro('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}', '${escapeAttr(m.displayName || '')}')">🔑 อนุมัติรายปี + สร้างคีย์ (99฿)</button>
+        <button type="button" class="btn" style="background:#28a745; border-color:#28a745; color:#fff; font-weight:700;" onclick="approveMemberPro('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">👑 อนุมัติ Pro ถาวร (299฿)</button>
+      `;
       if (modal) modal.style.display = 'flex';
     };
 
@@ -3138,20 +3268,22 @@
       const search = (document.getElementById('memberSearchInput')?.value || '').trim().toLowerCase();
 
       const filtered = allMembers.filter(m => {
-        const effStatus = m.proApproved ? 'approved' : (m.status || 'pending');
+        const hasAnyApproval = m.proApproved === true || m.annualApproved === true;
+        const effStatus = (m.status === 'slip_submitted') ? 'slip_submitted' : (hasAnyApproval ? 'approved' : (m.status || 'pending'));
         if (filter !== 'all' && effStatus !== filter) return false;
         if (!search) return true;
         return (
           (m.displayName || '').toLowerCase().includes(search) ||
           (m.email || '').toLowerCase().includes(search) ||
           (m.slipContact || '').toLowerCase().includes(search) ||
-          (m.slipNote || '').toLowerCase().includes(search)
+          (m.slipNote || '').toLowerCase().includes(search) ||
+          (m.annualKey || '').toLowerCase().includes(search)
         );
       });
 
       // Sort: slip_submitted first, then newest
       filtered.sort((a, b) => {
-        const score = (x) => (!x.proApproved && x.status === 'slip_submitted') ? 0 : (x.proApproved ? 2 : 1);
+        const score = (x) => (x.status === 'slip_submitted') ? 0 : ((x.proApproved || x.annualApproved) ? 2 : 1);
         if (score(a) !== score(b)) return score(a) - score(b);
         return new Date(b.slipSubmittedAt || b.lastLoginAt || b.createdAt || 0) - new Date(a.slipSubmittedAt || a.lastLoginAt || a.createdAt || 0);
       });
@@ -3162,27 +3294,62 @@
       }
 
       tbody.innerHTML = filtered.map(m => {
-        const effStatus = m.proApproved ? 'approved' : (m.status || 'pending');
-        let badgeHtml = `<span class="badge" style="background:#e9ecef; color:#495057;">🔒 ยังไม่ส่งสลิป</span>`;
-        if (effStatus === 'slip_submitted') {
-          badgeHtml = `<span class="badge" style="background:#fff3cd; color:#856404; border:1px solid #ffeeba;">⏳ รอตรวจสลิป</span>`;
-        } else if (effStatus === 'approved') {
-          badgeHtml = `<span class="badge" style="background:#d4edda; color:#155724; border:1px solid #c3e6cb;">👑 อนุมัติ Pro แล้ว</span>`;
-        } else if (effStatus === 'rejected') {
-          badgeHtml = `<span class="badge" style="background:#f8d7da; color:#721c24; border:1px solid #f5c6cb;">❌ สลิปไม่ผ่าน</span>`;
+        const isAnnualReq = m.selectedPlan === 'annual' || Number(m.slipAmount) === 99;
+        const planTag = m.slipImage || m.selectedPlan
+          ? (isAnnualReq
+              ? `<span class="badge badge-info" style="margin-top:4px;">🔑 รายปี 99฿</span>`
+              : `<span class="badge badge-warning" style="margin-top:4px;">👑 ถาวร 299฿</span>`)
+          : '';
+
+        let statusBadges = [];
+        if (m.proApproved) {
+          statusBadges.push(`<span class="badge" style="background:#d4edda; color:#155724; border:1px solid #c3e6cb;">👑 อนุมัติ Pro ถาวร</span>`);
         }
+        if (m.annualApproved && m.annualKey) {
+          statusBadges.push(`<span class="badge" style="background:#d1ecf1; color:#0c5460; border:1px solid #bee5eb;">🔑 อนุมัติรายปี</span>`);
+        }
+        if (m.status === 'slip_submitted') {
+          statusBadges.push(`<span class="badge" style="background:#fff3cd; color:#856404; border:1px solid #ffeeba;">⏳ รอตรวจสลิป (${isAnnualReq ? '99฿' : '299฿'})</span>`);
+        } else if (m.status === 'rejected') {
+          statusBadges.push(`<span class="badge" style="background:#f8d7da; color:#721c24; border:1px solid #f5c6cb;">❌ สลิปไม่ผ่าน</span>`);
+        } else if (statusBadges.length === 0) {
+          statusBadges.push(`<span class="badge" style="background:#e9ecef; color:#495057;">🔒 ยังไม่ส่งสลิป</span>`);
+        }
+
+        const keyBoxHtml = (m.annualApproved && m.annualKey)
+          ? `<div style="margin-top:6px; font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:700; color:#0c5460; background:#e7f6f8; padding:3px 7px; border-radius:4px; display:inline-block;">
+               ${escapeHtml(m.annualKey)}
+             </div>
+             ${m.annualEmailSent ? `<div style="font-size:10.5px; color:#28a745;">✉️ ส่ง Gmail แล้ว</div>` : ''}`
+          : '';
 
         const slipCell = m.slipImage
           ? `<button type="button" onclick="openSlipLightbox('${escapeAttr(m.id)}')" style="background:#f8f9fa; border:1px solid #ced4da; border-radius:6px; padding:4px; cursor:pointer; display:inline-flex; flex-direction:column; align-items:center; gap:3px;">
                <img src="${m.slipImage}" alt="สลิป" style="width:64px; height:64px; object-fit:cover; border-radius:6px;" />
                <span style="font-size:10px; color:#007bff; font-weight:700;">🔍 ดูรูปใหญ่</span>
-             </button>`
+             </button>
+             <div>${planTag}</div>`
           : `<span style="font-size:12px; color:var(--text-muted);">ยังไม่แนบสลิป</span>`;
 
-        const actionBtns = m.proApproved
-          ? `<button type="button" class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="revokeMemberPro('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')">⛔ ยกเลิก Pro</button>`
-          : `<button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:#28a745; border-color:#28a745; color:#fff; font-weight:700;" onclick="approveMemberPro('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')">✅ อนุมัติ Pro</button>
-             ${m.slipImage ? `<button type="button" class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="rejectMemberSlip('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')">❌ ปฏิเสธ</button>` : ''}`;
+        const btns = [];
+        if (!m.annualApproved || (m.status === 'slip_submitted' && isAnnualReq)) {
+          btns.push(`<button type="button" class="btn" style="padding:5px 10px; font-size:12px; background:#17a2b8; border-color:#17a2b8; color:#fff; font-weight:700;" onclick="approveMemberAnnualPro('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}', '${escapeAttr(m.displayName || '')}')" title="อนุมัติรายปีและสร้างคีย์อัตโนมัติ">🔑 อนุมัติรายปี</button>`);
+        }
+        if (!m.proApproved) {
+          btns.push(`<button type="button" class="btn" style="padding:5px 10px; font-size:12px; background:#28a745; border-color:#28a745; color:#fff; font-weight:700;" onclick="approveMemberPro('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')" title="อนุมัติ Pro ถาวร 299฿">👑 อนุมัติถาวร</button>`);
+        }
+        if (m.annualApproved && m.annualKey) {
+          btns.push(`<button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:12px;" onclick="openGmailSendAnnualKey('${escapeAttr(m.id)}')" title="เปิด Gmail ส่งรหัสคีย์ให้สมาชิก">📧 ส่งคีย์ Gmail</button>`);
+        }
+        if (m.proApproved) {
+          btns.push(`<button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:12px;" onclick="openGmailNotifyLifetime('${escapeAttr(m.id)}')" title="เปิด Gmail แจ้งเตือนสมาชิก">📧 แจ้ง Gmail</button>`);
+        }
+        if (m.slipImage && m.status === 'slip_submitted') {
+          btns.push(`<button type="button" class="btn btn-danger" style="padding:5px 9px; font-size:12px;" onclick="rejectMemberSlip('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')">❌ ปฏิเสธ</button>`);
+        }
+        if (m.proApproved || m.annualApproved) {
+          btns.push(`<button type="button" class="btn btn-outline-danger" style="padding:5px 9px; font-size:12px;" onclick="revokeMemberPro('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')">⛔ ยกเลิกสิทธิ์</button>`);
+        }
 
         return `
           <tr>
@@ -3200,12 +3367,15 @@
               ${m.slipSubmittedAt ? `<div style="font-size:11px; color:#17a2b8; font-weight:600;">ส่งสลิป: ${formatDateTime(m.slipSubmittedAt)}</div>` : ''}
             </td>
             <td>
-              ${badgeHtml}
-              ${m.approvedAt && m.proApproved ? `<div style="font-size:11px; color:var(--text-muted); margin-top:4px;">อนุมัติ: ${formatDateTime(m.approvedAt)}</div>` : ''}
+              <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-start;">
+                ${statusBadges.join('')}
+              </div>
+              ${keyBoxHtml}
+              ${m.approvedAt && m.proApproved ? `<div style="font-size:11px; color:var(--text-muted); margin-top:4px;">อนุมัติถาวร: ${formatDateTime(m.approvedAt)}</div>` : ''}
             </td>
-            <td style="text-align:right; white-space:nowrap;">
-              <div style="display:inline-flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
-                ${actionBtns}
+            <td style="text-align:right;">
+              <div style="display:inline-flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; max-width:260px;">
+                ${btns.join('')}
                 <button type="button" class="btn btn-danger" style="padding:5px 8px; font-size:12px;" onclick="deleteMemberRecord('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')" title="ลบสมาชิก">🗑️</button>
               </div>
             </td>

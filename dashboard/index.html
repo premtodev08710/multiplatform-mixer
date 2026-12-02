@@ -738,6 +738,94 @@
       object-fit: contain;
     }
 
+    /* Dual Plan Cards (99 THB/yr vs 299 THB Lifetime) */
+    .plan-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0 18px;
+    }
+    .plan-card {
+      background: var(--bg-white);
+      border: 1.5px solid var(--border-control);
+      border-radius: 12px;
+      padding: 15px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      font-family: inherit;
+      width: 100%;
+    }
+    .plan-card:hover {
+      border-color: #a8a8b2;
+      background: #fafafa;
+    }
+    .plan-card.selected {
+      border-color: var(--brand-amber);
+      background: var(--brand-amber-soft);
+      box-shadow: 0 3px 12px rgba(247, 168, 27, 0.22);
+    }
+    .plan-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .plan-price {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
+    }
+    .plan-price small {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+    .plan-desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      margin-top: 4px;
+    }
+    .easy-pay-tip {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--bg-white);
+      border: 1px solid var(--border-hairline);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      text-align: left;
+      line-height: 1.45;
+    }
+    .annual-key-card {
+      background: linear-gradient(135deg, #fffaf0 0%, #f0fdf4 100%);
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .annual-key-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+      background: var(--bg-white);
+      border: 1px dashed #22c55e;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: inline-block;
+      user-select: all;
+      margin: 8px 0;
+    }
+    @media (max-width: 680px) {
+      .plan-picker-grid { grid-template-columns: 1fr; }
+    }
+
     .form-field { margin-bottom: 12px; }
     .form-field label {
       display: block;
@@ -1064,7 +1152,7 @@
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
               <span id="smartHeroDownloadText">ดาวน์โหลดรุ่นฟรี</span>
             </a>
-            <a href="#pro-downloads" class="btn-outline-pill">👑 รุ่น Pro 32 แทร็ก (299฿)</a>
+            <a href="#pro-downloads" class="btn-outline-pill">👑 รุ่น Pro เริ่ม 99฿/ปี</a>
             <a href="#multitracks" class="btn-outline-pill">🎛️ โหลดเพลงฝึกมิกซ์</a>
           </div>
           <div id="smartHeroDetectNote" class="hero-detect-note">
@@ -1097,7 +1185,7 @@
         <a href="#tutorials" class="pill-tab" data-section="tutorials">คู่มือและวิดีโอ</a>
         <a href="#community" class="pill-tab" data-section="community">คลังเพลงชุมชน</a>
       </div>
-      <a href="#pro-downloads" class="btn-amber-pill subnav-cta">👑 รุ่น Pro 299฿</a>
+      <a href="#pro-downloads" class="btn-amber-pill subnav-cta">👑 รุ่น Pro เริ่ม 99฿</a>
     </div>
   </nav>
 
@@ -1214,12 +1302,12 @@
         </div>
       </section>
 
-      <!-- SHELF 2: PRO EDITION (MEMBER-ONLY GATE WITH GOOGLE AUTH + PROMPTPAY QR 299 + SLIP UPLOAD) -->
+      <!-- SHELF 2: PRO EDITION (ANNUAL 99 THB/YR OR LIFETIME 299 THB) -->
       <section class="shelf" id="pro-downloads">
         <div class="shelf-left">
-          <h2 class="shelf-heading">รุ่น Pro (32 แทร็กเต็ม)</h2>
+          <h2 class="shelf-heading">รุ่น Pro (รายปี / ถาวร)</h2>
           <p class="shelf-desc">
-            ปลดล็อก 32 ช่องมิกซ์, 8 Virtual FX Rack และปิดโฆษณาถาวร จ่ายครั้งเดียว <strong>299 บาท</strong> โหลดได้ครบทั้ง 4 ระบบ — เฉพาะสมาชิกที่สมัครและได้รับอนุมัติแล้วเท่านั้น
+            เลือกปลดล็อก 32 แทร็ก + 8 FX Rack ได้ 2 แบบ: <strong>รายปี 99 บาท/ปี</strong> (รับคีย์ไปกรอกในแอปฟรี) หรือ <strong>ถาวร 299 บาท</strong> (โหลดแอปตัว Pro ครบ 4 ระบบ)
           </p>
         </div>
 
@@ -1228,10 +1316,10 @@
             <div class="row-title-line">
               <span class="row-title">Mix Practice Studio Pro</span>
               <span class="row-version">v1.0.4</span>
-              <span class="meta-tag pro">👑 299 บาท ตลอดชีพ • สมาชิกเท่านั้น</span>
+              <span class="meta-tag pro">🔑 รายปี 99฿/ปี • 👑 ถาวร 299฿</span>
             </div>
             <div class="row-meta" style="margin-bottom: 14px;">
-              <span>32 แทร็กเต็ม</span> • <span>8 FX Rack</span> • <span>ไม่มีโฆษณา</span> • <span>Windows / macOS / Android / iOS</span>
+              <span>32 แทร็กเต็ม</span> • <span>8 FX Rack</span> • <span>ปิดโฆษณา</span> • <span>สแกน QR ง่าย ๆ แล้วยืนยันสลิปในหน้านี้</span>
             </div>
 
             <!-- Dynamic Member Gate: ZERO Pro download links rendered unless verified & approved -->
@@ -2012,6 +2100,45 @@
     let memberUnsub = null;
     let pendingSlipDataUrl = '';
     let cachedProRelease = null;
+    let selectedProPlan = 'annual'; // 'annual' (99 THB/yr) or 'lifetime' (299 THB)
+    let userPickedPlanManually = false;
+
+    const PLAN_CONFIG = {
+      annual: {
+        id: 'annual',
+        title: 'Pro รายปี (Serial Key)',
+        price: 99,
+        priceText: '99.00 บาท',
+        unit: '/ ปี (365 วัน)',
+        qrSrc: 'assets/pro-qr-99.jpg',
+        qrFile: 'MixPracticeStudio-Pro-Annual-QR-99.jpg',
+        summary: 'รับรหัส MPS-1Y-... ส่งให้ในหน้าเว็บและอีเมลทันทีหลังอนุมัติ (ใช้กรอกปลดล็อกในแอปบน Windows / macOS / iOS)'
+      },
+      lifetime: {
+        id: 'lifetime',
+        title: 'Pro ถาวร (โหลดตัว Pro)',
+        price: 299,
+        priceText: '299.00 บาท',
+        unit: 'จ่ายครั้งเดียว ตลอดชีพ',
+        qrSrc: 'assets/pro-qr-299.jpg',
+        qrFile: 'MixPracticeStudio-Pro-Lifetime-QR-299.jpg',
+        summary: 'ปลดล็อกปุ่มดาวน์โหลดแอปตัว Pro ถาวรครบ 4 ระบบ (Windows / macOS / Android Pro / iOS) ไม่มีโฆษณา'
+      }
+    };
+
+    window.selectProPlan = function(planKey) {
+      selectedProPlan = (planKey === 'lifetime') ? 'lifetime' : 'annual';
+      userPickedPlanManually = true;
+      renderProMemberGate(currentUser, currentMemberData);
+    };
+
+    window.copyAnnualKey = function(keyStr) {
+      navigator.clipboard.writeText(keyStr).then(() => {
+        window.showToast('คัดลอกรหัส Pro รายปีเรียบร้อยแล้ว นำไปวางในแอปได้เลย!', '🔑');
+      }).catch(() => {
+        window.showToast('รหัส Pro รายปี: ' + keyStr, '🔑');
+      });
+    };
 
     function isAdminUser(user) {
       return !!(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
@@ -2180,11 +2307,14 @@
       const nameSafe = escapeHtml(memberData?.displayName || user.displayName || user.email || 'สมาชิก');
       const initial = (nameSafe.charAt(0) || 'M').toUpperCase();
       const approved = isAdminUser(user) || memberData?.proApproved === true;
+      const annualApproved = memberData?.annualApproved === true && Boolean(memberData?.annualKey);
       const badge = approved
-        ? `<span class="meta-tag free" style="font-size:11px;">👑 Pro</span>`
-        : (memberData?.status === 'slip_submitted'
-            ? `<span class="meta-tag pro" style="font-size:11px;">รอตรวจสลิป</span>`
-            : `<span class="meta-tag" style="font-size:11px;">สมาชิก</span>`);
+        ? `<span class="meta-tag free" style="font-size:11px;">👑 Pro ถาวร</span>`
+        : (annualApproved
+            ? `<span class="meta-tag free" style="font-size:11px;">🔑 Pro รายปี</span>`
+            : (memberData?.status === 'slip_submitted'
+                ? `<span class="meta-tag pro" style="font-size:11px;">รอตรวจสลิป</span>`
+                : `<span class="meta-tag" style="font-size:11px;">สมาชิก</span>`));
       const avatar = user.photoURL
         ? `<img src="${escapeHtml(user.photoURL)}" class="user-avatar" alt="" referrerpolicy="no-referrer" />`
         : `<span class="user-avatar">${initial}</span>`;
@@ -2247,18 +2377,23 @@
       if (e) e.preventDefault();
       if (!currentUser) { window.openAuthModal('login'); return false; }
       const slipToSave = pendingSlipDataUrl || currentMemberData?.slipImage || '';
-      if (!slipToSave) { window.showToast('กรุณาเลือกรูปสลิปการโอนเงิน 299 บาทก่อนครับ', '⚠️'); return false; }
+      const planCfg = PLAN_CONFIG[selectedProPlan] || PLAN_CONFIG.annual;
+      if (!slipToSave) { window.showToast(`กรุณาเลือกรูปสลิปการโอนเงิน ${planCfg.price} บาทก่อนครับ`, '⚠️'); return false; }
       const contact = (document.getElementById('slipContactInput')?.value || '').trim();
       const note = (document.getElementById('slipNoteInput')?.value || '').trim();
       const btn = document.getElementById('btnSubmitSlip');
       if (btn) btn.disabled = true;
       try {
         await setDoc(doc(db, 'members', currentUser.uid), {
-          slipImage: slipToSave, slipContact: contact, slipNote: note, slipAmount: 299,
+          selectedPlan: planCfg.id,
+          slipImage: slipToSave, slipContact: contact, slipNote: note, slipAmount: planCfg.price,
           slipSubmittedAt: new Date().toISOString(), status: 'slip_submitted', rejectReason: ''
         }, { merge: true });
         pendingSlipDataUrl = '';
-        window.showToast('ส่งสลิปเรียบร้อยแล้ว! เมื่อแอดมินอนุมัติ ปุ่มดาวน์โหลดตัว Pro จะแสดงขึ้นอัตโนมัติ', '🎉');
+        const msg = planCfg.id === 'annual'
+          ? 'ส่งสลิปรายปี (99฿) เรียบร้อยแล้ว! หลังแอดมินอนุมัติ รหัสคีย์รายปีจะแสดงในหน้านี้และส่งไปที่อีเมลของคุณ'
+          : 'ส่งสลิป Pro ถาวร (299฿) เรียบร้อยแล้ว! หลังแอดมินอนุมัติ ปุ่มดาวน์โหลดตัว Pro จะปลดล็อกอัตโนมัติ';
+        window.showToast(msg, '🎉');
       } catch (err) {
         window.showToast('ส่งสลิปไม่สำเร็จ: ' + err.message, '❌');
       } finally {
@@ -2301,20 +2436,157 @@
       `;
     }
 
+    function renderPaymentFormHtml(user, memberData, forcePlan = null) {
+      if (!userPickedPlanManually && memberData?.selectedPlan && !forcePlan) {
+        selectedProPlan = memberData.selectedPlan === 'lifetime' ? 'lifetime' : 'annual';
+      }
+      const activePlanKey = forcePlan || selectedProPlan;
+      const planCfg = PLAN_CONFIG[activePlanKey] || PLAN_CONFIG.annual;
+      const status = memberData?.status || 'pending';
+
+      const existingSlip = memberData?.slipImage
+        ? `<div style="margin-top:12px; padding:10px; background:var(--bg-subtle); border-radius:8px; text-align:center;">
+             <div style="font-size:12px; font-weight:600; color:var(--ink-secondary); margin-bottom:6px;">
+               สลิปล่าสุดที่ส่งไว้ (${memberData.selectedPlan === 'annual' ? 'รายปี 99฿' : 'ถาวร 299฿'} • ${formatCommunityTime(memberData.slipSubmittedAt)})
+             </div>
+             <img src="${memberData.slipImage}" alt="สลิปโอนเงิน" class="slip-preview-img" style="max-height:150px; margin-top:0;" />
+           </div>`
+        : '';
+
+      const planPickerHtml = forcePlan ? '' : `
+        <div style="font-size:13px; font-weight:700; color:var(--ink-primary); margin-bottom:4px;">ขั้นตอนที่ 1: เลือกแพ็กเกจที่ต้องการ</div>
+        <div class="plan-picker-grid">
+          <button type="button" class="plan-card ${activePlanKey === 'annual' ? 'selected' : ''}" onclick="selectProPlan('annual')">
+            <div class="plan-card-head">
+              <span style="font-weight:800; font-size:14.5px;">🔑 Pro รายปี (รับคีย์)</span>
+              <span class="meta-tag">ประหยัด</span>
+            </div>
+            <div class="plan-price">99฿ <small>/ ปี (365 วัน)</small></div>
+            <div class="plan-desc">รับรหัส <code>MPS-1Y-...</code> กรอกในแอปฟรีได้ทันที (Windows / macOS / iOS) ส่งให้ทั้งในหน้าเว็บและอีเมล</div>
+          </button>
+
+          <button type="button" class="plan-card ${activePlanKey === 'lifetime' ? 'selected' : ''}" onclick="selectProPlan('lifetime')">
+            <div class="plan-card-head">
+              <span style="font-weight:800; font-size:14.5px;">👑 Pro ถาวร (โหลดตัว Pro)</span>
+              <span class="meta-tag pro">คุ้มที่สุด</span>
+            </div>
+            <div class="plan-price">299฿ <small>ครั้งเดียว ตลอดชีพ</small></div>
+            <div class="plan-desc">ปลดล็อกปุ่มโหลดแอปตัว Pro ถาวรครบ 4 ระบบ (Windows / macOS / <strong>Android Pro</strong> / iOS) ไม่มีโฆษณา</div>
+          </button>
+        </div>
+      `;
+
+      return `
+        ${planPickerHtml}
+
+        <div class="qr-upload-grid">
+          <div class="qr-box">
+            <div style="font-size:12.5px; font-weight:700; color:var(--ink-primary); margin-bottom:8px;">
+              ขั้นตอนที่ 2: สแกน QR โอน ${planCfg.priceText}
+            </div>
+            <img src="${planCfg.qrSrc}" alt="QR PromptPay ${planCfg.priceText} นายเปรมศักดิ์ ศรีลรินทร์" />
+            <div style="font-size:13.5px; font-weight:700;">นาย เปรมศักดิ์ ศรีลรินทร์</div>
+            <div style="font-size:12.5px; color:var(--ink-secondary); margin-bottom:10px;">
+              MAKE by KBank • <strong style="color:#147a3f; font-size:14px;">${planCfg.priceText}</strong>
+            </div>
+            <a href="${planCfg.qrSrc}" download="${planCfg.qrFile}" class="btn-amber-pill" style="width:100%; padding:9px 12px; font-size:13px;">
+              💾 บันทึกรูป QR ไว้สแกน
+            </a>
+            <div class="easy-pay-tip">
+              📱 <strong>โอนง่ายใน 10 วิ:</strong> กดปุ่ม <b>บันทึกรูป QR</b> ด้านบน → เปิดแอปธนาคาร → เลือก <b>สแกนจากคลังรูปภาพ</b> ยอดเงิน <b>${planCfg.priceText}</b> จะขึ้นให้อัตโนมัติทันทีครับ
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:13px; font-weight:700; color:var(--ink-primary); margin-bottom:8px;">
+              ขั้นตอนที่ 3: อัพโหลดสลิปโอนเงิน (${planCfg.title})
+            </div>
+            <div style="font-size:12.5px; color:var(--ink-secondary); margin-bottom:10px;">
+              ${planCfg.summary}
+            </div>
+            <form onsubmit="return submitPaymentSlip(event)">
+              <label class="slip-dropzone" for="slipFileInput">
+                <input type="file" id="slipFileInput" accept="image/*" style="display:none;" onchange="handleSlipFileChange(this)" />
+                <div style="font-size:14px; font-weight:700; color:var(--ink-primary);">📤 แตะเพื่อเลือกรูปสลิปโอนเงิน (${planCfg.price} บาท)</div>
+                <div id="slipCompressStatus" style="font-size:12.5px; color:var(--ink-muted); margin-top:3px;">รองรับ JPG / PNG ระบบย่อขนาดให้อัตโนมัติ</div>
+                <img id="slipPreviewImg" class="slip-preview-img" style="display:none;" alt="ตัวอย่างสลิป" />
+              </label>
+
+              <div class="form-field">
+                <label for="slipContactInput">ชื่อ Facebook / เบอร์โทร (ไม่บังคับ เผื่อแอดมินติดต่อกลับ)</label>
+                <input type="text" id="slipContactInput" placeholder="เช่น FB: สมชาย ซาวด์ / 08x-xxx-xxxx" value="${escapeHtml(memberData?.slipContact || '')}" />
+              </div>
+              <div class="form-field">
+                <label for="slipNoteInput">หมายเหตุ / เวลาที่โอน (ถ้ามี)</label>
+                <input type="text" id="slipNoteInput" placeholder="เช่น โอน ${planCfg.price} บาท เวลา 22:15 น." value="${escapeHtml(memberData?.slipNote || '')}" />
+              </div>
+
+              <button type="submit" id="btnSubmitSlip" class="btn-amber-pill" style="width:100%; font-size:14px;">
+                ${status === 'slip_submitted' ? `🔄 ส่งสลิปใหม่ (${planCfg.price} บาท)` : `📤 ยืนยันส่งสลิป (${planCfg.title} • ${planCfg.price}฿)`}
+              </button>
+            </form>
+            ${existingSlip}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAnnualKeyCardHtml(user, memberData) {
+      if (!memberData?.annualApproved || !memberData?.annualKey) return '';
+      const expStr = memberData.annualExpiresAt
+        ? new Date(memberData.annualExpiresAt).toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })
+        : '365 วันนับจากวันที่อนุมัติ';
+      return `
+        <div class="annual-key-card">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+            <span class="meta-tag free" style="font-size:12.5px;">🔑 สมาชิก Pro รายปี (99฿/ปี) — อนุมัติแล้ว</span>
+            <span style="font-size:12px; color:var(--ink-secondary);">หมดอายุ: <strong>${escapeHtml(expStr)}</strong></span>
+          </div>
+          <div style="font-size:13px; color:var(--ink-secondary); margin-top:8px;">
+            รหัส Serial Key ของบัญชี <strong>${escapeHtml(user.email || '')}</strong> (แอดมินส่งสำเนาไปที่อีเมลของคุณด้วย):
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:4px;">
+            <span class="annual-key-code">${escapeHtml(memberData.annualKey)}</span>
+            <button type="button" class="btn-amber-pill" style="padding:10px 18px; font-size:13.5px;" onclick="copyAnnualKey('${escapeHtml(memberData.annualKey)}')">
+              📋 คัดลอกรหัส
+            </button>
+          </div>
+          <div style="font-size:12.5px; color:var(--ink-secondary); margin-top:8px; line-height:1.6;">
+            <strong>วิธีใส่รหัสในแอป:</strong> เปิดแอป Mix Practice Studio → เข้าหน้า <b>Setup / อัปเกรด Pro</b> → วางรหัสแล้วกด <b>เปิดใช้งาน</b> (ปลดล็อก 32 แทร็ก + 8 FX + ปิดโฆษณาทันที 365 วัน)
+          </div>
+        </div>
+      `;
+    }
+
     async function renderProMemberGate(user, memberData) {
       if (!proMemberGateBox) return;
 
       // STATE 1: Guest -> ZERO Pro download links or buttons
       if (!user) {
         proMemberGateBox.innerHTML = `
-          <div class="status-strip pending">
-            🔒 ปุ่มดาวน์โหลดตัว Pro สงวนสิทธิ์เฉพาะสมาชิกที่สมัครและได้รับอนุมัติเท่านั้น (หากยังไม่สมัครจะไม่สามารถดาวน์โหลดตัว Pro ได้)
+          <div class="plan-picker-grid">
+            <div class="plan-card" style="cursor:default;">
+              <div class="plan-card-head">
+                <span style="font-weight:800; font-size:15px;">🔑 Pro รายปี (รับรหัสคีย์)</span>
+                <span class="meta-tag">ประหยัด</span>
+              </div>
+              <div class="plan-price">99฿ <small>/ ปี (365 วัน)</small></div>
+              <div class="plan-desc">• ปลดล็อก 32 แทร็ก + 8 FX + ปิดโฆษณา 1 ปี<br>• ใช้กรอกในแอปฟรีได้ทันที (Windows / macOS / iOS)<br>• ส่งคีย์ให้ในหน้าเว็บและอีเมลหลังแอดมินอนุมัติ</div>
+            </div>
+            <div class="plan-card selected" style="cursor:default;">
+              <div class="plan-card-head">
+                <span style="font-weight:800; font-size:15px;">👑 Pro ถาวร (โหลดตัว Pro)</span>
+                <span class="meta-tag pro">คุ้มที่สุด</span>
+              </div>
+              <div class="plan-price">299฿ <small>ครั้งเดียว ตลอดชีพ</small></div>
+              <div class="plan-desc">• ปลดล็อกปุ่มดาวน์โหลดแอปตัว Pro ถาวรตลอดชีพ<br>• ครบ 4 ระบบ (Windows / macOS / <strong>Android Pro</strong> / iOS)<br>• อัปเดตฟรี ไม่มีโฆษณาถาวร</div>
+            </div>
           </div>
-          <div class="pro-steps-inline">
-            <div class="pro-step-pill"><strong>1. สมัครสมาชิก</strong>กดสมัครด้วย Google ในคลิกเดียว หรือใช้อีเมล</div>
-            <div class="pro-step-pill"><strong>2. สแกนจ่าย 299฿ & อัพสลิป</strong>สแกน PromptPay แล้วแนบสลิปในหน้านี้</div>
-            <div class="pro-step-pill"><strong>3. แอดมินอนุมัติ → โหลดได้ทันที</strong>ปุ่มดาวน์โหลดตัว Pro ครบ 4 ระบบจะเปิดขึ้นอัตโนมัติ</div>
+
+          <div class="status-strip pending" style="margin-bottom:14px;">
+            🔒 กรุณาสมัครสมาชิกหรือเข้าสู่ระบบก่อน เพื่อเลือกแพ็กเกจ สแกน QR และส่งสลิป (ตัว Pro สงวนสิทธิ์เฉพาะสมาชิกที่ได้รับอนุมัติเท่านั้น)
           </div>
+
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
             <button type="button" class="btn-google-clean" onclick="signInWithGoogleAccount()">
               <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -2333,20 +2605,23 @@
         return;
       }
 
-      const approved = isAdminUser(user) || memberData?.proApproved === true;
+      const approvedLifetime = isAdminUser(user) || memberData?.proApproved === true;
+      const approvedAnnual = memberData?.annualApproved === true && Boolean(memberData?.annualKey);
+      const annualCardHtml = renderAnnualKeyCardHtml(user, memberData);
 
-      // STATE 3: Approved Pro Member -> Fetch Firestore-protected links & show Behringer OS pills
-      if (approved) {
-        proMemberGateBox.innerHTML = `<div class="status-strip approved">✅ บัญชี ${escapeHtml(user.email || '')} ได้รับสิทธิ์สมาชิก Pro แล้ว — กำลังโหลดลิงก์ล่าสุด...</div>`;
+      // STATE 3B: Approved Lifetime Pro -> Show Behringer OS Pill Downloads (+ annual key if any)
+      if (approvedLifetime) {
+        proMemberGateBox.innerHTML = `${annualCardHtml}<div class="status-strip approved">✅ บัญชี ${escapeHtml(user.email || '')} ได้รับสิทธิ์ Pro ถาวรแล้ว — กำลังโหลดลิงก์ล่าสุด...</div>`;
         try {
           const r = await loadProReleaseLinks();
           if (!r) {
-            proMemberGateBox.innerHTML = `<div class="status-strip pending">⚠️ ยังไม่พบลิงก์ Pro ในระบบ กรุณาแจ้งแอดมิน</div>`;
+            proMemberGateBox.innerHTML = `${annualCardHtml}<div class="status-strip pending">⚠️ ยังไม่พบลิงก์ Pro ในระบบ กรุณาแจ้งแอดมิน</div>`;
             return;
           }
           proMemberGateBox.innerHTML = `
+            ${annualCardHtml}
             <div class="status-strip approved">
-              ✅ <strong>ปลดล็อกสิทธิ์สมาชิก Pro แล้ว</strong> (${escapeHtml(user.email || '')}) — คลิกเลือกระบบที่ต้องการดาวน์โหลดด้านล่างได้เลย
+              ✅ <strong>ปลดล็อกสิทธิ์สมาชิก Pro ถาวรแล้ว</strong> (${escapeHtml(user.email || '')}) — คลิกเลือกระบบที่ต้องการดาวน์โหลดด้านล่างได้เลย
             </div>
             <div class="os-pills-row">
               ${buildProOsPill('windows', 'Windows Pro', '.exe', r.windowsExeUrl || r.windowsZipUrl, 'MixPracticeStudioPro.exe')}
@@ -2369,71 +2644,46 @@
             </details>
           `;
         } catch (err) {
-          proMemberGateBox.innerHTML = `<div class="status-strip rejected">❌ ไม่สามารถโหลดลิงก์ Pro ได้ (${escapeHtml(err.message)})</div>`;
+          proMemberGateBox.innerHTML = `${annualCardHtml}<div class="status-strip rejected">❌ ไม่สามารถโหลดลิงก์ Pro ได้ (${escapeHtml(err.message)})</div>`;
         }
         return;
       }
 
-      // STATE 2: Signed In, Not Yet Approved -> Show PromptPay QR 299 + Slip Upload Form
+      // STATE 3A: Approved Annual Key ONLY -> Show their Serial Key + optional Lifetime 299 upgrade disclosure
+      if (approvedAnnual) {
+        const upgradePending = memberData?.status === 'slip_submitted' && memberData?.selectedPlan === 'lifetime';
+        proMemberGateBox.innerHTML = `
+          ${annualCardHtml}
+          ${upgradePending ? `<div class="status-strip submitted">⏳ ได้รับสลิปอัปเกรด Pro ถาวร (299฿) แล้ว แอดมินกำลังตรวจสอบครับ</div>` : ''}
+          <details class="inline-disclosure" style="margin: 10px -24px -20px; border-top: 1px solid var(--border-hairline);">
+            <summary>👑 ต้องการอัปเกรดเป็น Pro ถาวร (299 บาท) เพื่อโหลดแอปตัว Pro ครบ 4 ระบบรวม Android?</summary>
+            <div class="disclosure-body" style="padding-left:24px; padding-top:12px;">
+              ${renderPaymentFormHtml(user, memberData, 'lifetime')}
+            </div>
+          </details>
+        `;
+        return;
+      }
+
+      // STATE 2: Signed In, Not Yet Approved -> Dual Plan Picker (99 THB Annual / 299 THB Lifetime) + QR + Slip Upload
       const status = memberData?.status || 'pending';
       let stripClass = 'pending';
-      let stripMsg = '🔒 บัญชีของคุณยังไม่ได้รับอนุมัติสิทธิ์ Pro — สแกน QR โอนเงิน 299 บาท แล้วอัพโหลดสลิปด้านล่างได้เลย';
+      let stripMsg = 'เลือกแพ็กเกจด้านล่าง (รายปี 99฿ หรือ ถาวร 299฿) แล้วสแกน QR อัพโหลดสลิปได้เลย';
       if (status === 'slip_submitted') {
         stripClass = 'submitted';
-        stripMsg = '⏳ ได้รับสลิปของคุณแล้ว! แอดมินกำลังตรวจสอบและอนุมัติ (เมื่ออนุมัติแล้ว ปุ่มดาวน์โหลดตัว Pro จะแสดงขึ้นในหน้านี้ทันทีโดยอัตโนมัติ)';
+        const planName = memberData?.selectedPlan === 'annual' ? 'Pro รายปี (99฿)' : 'Pro ถาวร (299฿)';
+        stripMsg = `⏳ ได้รับสลิปแพ็กเกจ ${planName} แล้ว! แอดมินกำลังตรวจสอบและอนุมัติ (เมื่ออนุมัติแล้วระบบจะแสดงคีย์/ปุ่มดาวน์โหลดในหน้านี้ทันทีโดยอัตโนมัติ)`;
       } else if (status === 'rejected') {
         stripClass = 'rejected';
         stripMsg = `❌ สลิปรอบก่อนไม่ผ่านการตรวจสอบ${memberData?.rejectReason ? ` (${escapeHtml(memberData.rejectReason)})` : ''} — กรุณาอัพโหลดสลิปใหม่อีกครั้ง`;
       }
 
-      const existingSlip = memberData?.slipImage
-        ? `<div style="margin-top:12px; padding:10px; background:var(--bg-subtle); border-radius:8px; text-align:center;">
-             <div style="font-size:12px; font-weight:600; color:var(--ink-secondary); margin-bottom:6px;">สลิปล่าสุดที่ส่งไว้ (${formatCommunityTime(memberData.slipSubmittedAt)})</div>
-             <img src="${memberData.slipImage}" alt="สลิปโอนเงิน" class="slip-preview-img" style="max-height:160px; margin-top:0;" />
-           </div>`
-        : '';
-
       proMemberGateBox.innerHTML = `
         <div class="status-strip ${stripClass}">
           ${stripMsg}
-          <div style="font-size:12.5px; opacity:0.85; margin-top:4px; font-weight:500;">บัญชี: ${escapeHtml(user.email || '')}</div>
+          <div style="font-size:12.5px; opacity:0.85; margin-top:4px; font-weight:500;">บัญชีที่ล็อกอิน: ${escapeHtml(user.email || '')}</div>
         </div>
-
-        <div class="qr-upload-grid">
-          <div class="qr-box">
-            <img src="assets/pro-qr-299.jpg" alt="QR PromptPay 299 บาท นายเปรมศักดิ์ ศรีลรินทร์" />
-            <div style="font-size:13.5px; font-weight:700;">นาย เปรมศักดิ์ ศรีลรินทร์</div>
-            <div style="font-size:12.5px; color:var(--ink-secondary); margin-bottom:10px;">MAKE by KBank • <strong>299.00 บาท</strong></div>
-            <a href="assets/pro-qr-299.jpg" download="MixPracticeStudio-Pro-QR-299.jpg" class="btn-outline-pill" style="width:100%; padding:8px 12px; font-size:13px;">
-              💾 บันทึกรูป QR
-            </a>
-          </div>
-
-          <div>
-            <form onsubmit="return submitPaymentSlip(event)">
-              <label class="slip-dropzone" for="slipFileInput">
-                <input type="file" id="slipFileInput" accept="image/*" style="display:none;" onchange="handleSlipFileChange(this)" />
-                <div style="font-size:14px; font-weight:700; color:var(--ink-primary);">📤 คลิกเลือกรูปสลิปโอนเงิน 299 บาท</div>
-                <div id="slipCompressStatus" style="font-size:12.5px; color:var(--ink-muted); margin-top:3px;">รองรับ JPG / PNG ระบบย่อขนาดให้อัตโนมัติ</div>
-                <img id="slipPreviewImg" class="slip-preview-img" style="display:none;" alt="ตัวอย่างสลิป" />
-              </label>
-
-              <div class="form-field">
-                <label for="slipContactInput">ชื่อ Facebook / เบอร์โทร (เผื่อแอดมินติดต่อกลับ)</label>
-                <input type="text" id="slipContactInput" placeholder="เช่น FB: สมชาย ซาวด์ / 08x-xxx-xxxx" value="${escapeHtml(memberData?.slipContact || '')}" />
-              </div>
-              <div class="form-field">
-                <label for="slipNoteInput">หมายเหตุ / เวลาที่โอน (ถ้ามี)</label>
-                <input type="text" id="slipNoteInput" placeholder="เช่น โอนเวลา 22:15 น." value="${escapeHtml(memberData?.slipNote || '')}" />
-              </div>
-
-              <button type="submit" id="btnSubmitSlip" class="btn-amber-pill" style="width:100%; font-size:14px;">
-                ${status === 'slip_submitted' ? '🔄 ส่งสลิปใหม่ / อัพเดตข้อมูล' : '📤 ส่งสลิปเพื่อขออนุมัติสิทธิ์ Pro'}
-              </button>
-            </form>
-            ${existingSlip}
-          </div>
-        </div>
+        ${renderPaymentFormHtml(user, memberData)}
       `;
     }
 
