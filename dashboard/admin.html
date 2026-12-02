@@ -702,58 +702,37 @@
   </style>
 </head>
 <body>
-  <!-- Admin Authentication Modal Overlay -->
+  <!-- Admin Authentication Modal Overlay (Admin Email Only) -->
   <div id="loginOverlay" class="login-overlay">
     <div class="login-card">
       <div class="login-header">
-        <div class="login-icon">🎚️</div>
+        <div class="login-icon">🔐</div>
         <h2>Mix Practice Studio</h2>
         <div class="login-subtitle">ระบบควบคุมแดชบอร์ดผู้ดูแล (Admin Login)</div>
       </div>
 
-      <div id="loginError" class="login-error">
-        ⚠️ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (กรุณากรอก admin / 1234)
+      <div id="loginError" class="login-error" style="display: none;"></div>
+
+      <div id="adminAuthLoading" style="text-align: center; padding: 12px 0 18px; font-size: 13px; color: var(--text-secondary);">
+        ⏳ กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ...
       </div>
 
-      <button type="button" class="btn-login" onclick="handleAdminGoogleLogin()" style="background: #ffffff; color: #1f2937; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.35);">
-        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-          <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
-          <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
-          <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
-          <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
-        </svg>
-        <span>เข้าสู่ระบบ Admin ด้วย Google (แนะนำ)</span>
-      </button>
-
-      <div style="text-align: center; font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
-        — หรือใช้รหัสผ่านแอดมินสำรอง —
-      </div>
-
-      <form id="adminLoginForm" onsubmit="return handleAdminLogin(event)">
-        <div class="login-field">
-          <label for="adminUsername">ชื่อผู้ใช้งาน (Username)</label>
-          <input type="text" id="adminUsername" placeholder="admin" value="admin" autocomplete="username" required />
+      <div id="adminAuthBox" style="display: none;">
+        <div style="background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.25); border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5; text-align: center;">
+          สงวนสิทธิ์เข้าใช้งานเฉพาะบัญชีผู้ดูแลระบบที่ได้รับอนุญาตเท่านั้น<br>
+          <span style="font-size: 12px; color: var(--text-muted);">(เข้าสู่ระบบด้วยบัญชี Google ของผู้ดูแล)</span>
         </div>
 
-        <div class="login-field">
-          <label for="adminPassword">รหัสผ่าน (Password)</label>
-          <div class="password-wrapper">
-            <input type="password" id="adminPassword" placeholder="••••" autocomplete="current-password" autofocus required />
-            <button type="button" class="btn-toggle-pwd" id="btnTogglePwd" onclick="togglePasswordVisibility()" title="แสดง/ซ่อนรหัสผ่าน">👁️</button>
-          </div>
-        </div>
-
-        <div class="login-remember">
-          <label>
-            <input type="checkbox" id="rememberMe" checked />
-            <span>จดจำการเข้าสู่ระบบบนเครื่องนี้</span>
-          </label>
-        </div>
-
-        <button type="submit" class="btn-login" id="btnLoginSubmit">
-          <span>🔓 เข้าสู่ระบบ Admin</span>
+        <button type="button" class="btn-login" id="btnAdminGoogleLogin" onclick="handleAdminGoogleLogin()" style="background: #ffffff; color: #1f2937; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.35);">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+            <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+            <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+            <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+          </svg>
+          <span>เข้าสู่ระบบ Admin ด้วย Google</span>
         </button>
-      </form>
+      </div>
 
       <div class="login-footer">
         <a href="/" class="login-back-link">← กลับไปหน้าดาวน์โหลดหลัก (Public Site)</a>
@@ -777,6 +756,7 @@
           <span class="live-dot"></span>
           <span id="connectionStatus">เชื่อมต่อ Firestore สด</span>
         </div>
+        <span id="adminEmailBadge" class="badge" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; padding: 6px 12px; font-size: 12px;"></span>
         <a href="/" class="btn btn-public">
           <span>🌐 หน้าเว็บดาวน์โหลด (Public Site)</span>
         </a>
@@ -1559,97 +1539,12 @@
     </div>
   </div>
 
-  <!-- Admin Authentication Logic -->
+  <!-- Legacy storage cleanup: Admin access is strictly enforced via Firebase Google Auth below -->
   <script>
-    function checkAdminAuth() {
-      const isAuth = sessionStorage.getItem('mps_admin_auth') === 'true' || localStorage.getItem('mps_admin_auth') === 'true';
-      const overlay = document.getElementById('loginOverlay');
-      const dashboard = document.getElementById('adminDashboard');
-      
-      if (isAuth) {
-        if (overlay) overlay.style.display = 'none';
-        if (dashboard) dashboard.style.display = 'block';
-      } else {
-        if (overlay) overlay.style.display = 'flex';
-        if (dashboard) dashboard.style.display = 'none';
-        setTimeout(() => {
-          const pwd = document.getElementById('adminPassword');
-          if (pwd) pwd.focus();
-        }, 150);
-      }
-    }
-
-    function handleAdminLogin(e) {
-      if (e) e.preventDefault();
-      const u = (document.getElementById('adminUsername')?.value || '').trim().toLowerCase();
-      const p = (document.getElementById('adminPassword')?.value || '').trim();
-      const remember = document.getElementById('rememberMe')?.checked;
-      const errEl = document.getElementById('loginError');
-
-      // Check: username 'admin' and password '1234'
-      // Also accept if entered as passcode 'admin 1234' or 'admin1234'
-      const isMatch = (
-        (u === 'admin' && p === '1234') ||
-        (u === 'admin' && (p === 'admin 1234' || p === 'admin1234')) ||
-        (u === 'admin 1234' && (p === '1234' || p === 'admin 1234' || p === '')) ||
-        (p === 'admin 1234' || p === 'admin1234')
-      );
-
-      if (isMatch) {
-        sessionStorage.setItem('mps_admin_auth', 'true');
-        if (remember) {
-          localStorage.setItem('mps_admin_auth', 'true');
-        }
-        if (errEl) errEl.style.display = 'none';
-        checkAdminAuth();
-      } else {
-        if (errEl) errEl.style.display = 'block';
-        const card = document.querySelector('.login-card');
-        if (card) {
-          card.classList.add('shake');
-          setTimeout(() => card.classList.remove('shake'), 450);
-        }
-        const pwd = document.getElementById('adminPassword');
-        if (pwd) {
-          pwd.select();
-          pwd.focus();
-        }
-      }
-      return false;
-    }
-
-    function handleAdminLogout() {
-      if (confirm('คุณต้องการออกจากระบบ Admin ใช่หรือไม่?')) {
-        sessionStorage.removeItem('mps_admin_auth');
-        localStorage.removeItem('mps_admin_auth');
-        const pwd = document.getElementById('adminPassword');
-        if (pwd) pwd.value = '';
-        checkAdminAuth();
-      }
-    }
-
-    function togglePasswordVisibility() {
-      const pwd = document.getElementById('adminPassword');
-      const btn = document.getElementById('btnTogglePwd');
-      if (pwd) {
-        if (pwd.type === 'password') {
-          pwd.type = 'text';
-          if (btn) btn.textContent = '🙈';
-        } else {
-          pwd.type = 'password';
-          if (btn) btn.textContent = '👁️';
-        }
-      }
-    }
-
-    window.checkAdminAuth = checkAdminAuth;
-    window.handleAdminLogin = handleAdminLogin;
-    window.handleAdminLogout = handleAdminLogout;
-    window.togglePasswordVisibility = togglePasswordVisibility;
-
-    // Check auth immediately upon page script evaluation
-    checkAdminAuth();
-    document.addEventListener('DOMContentLoaded', checkAdminAuth);
+    try {
+      sessionStorage.removeItem('mps_admin_auth');
+      localStorage.removeItem('mps_admin_auth');
+    } catch (_) {}
   </script>
 
   <!-- Firebase Script -->
@@ -2555,22 +2450,26 @@
       } catch (e) {}
     }
 
-    try {
-      onSnapshot(collection(db, "pro_licenses"), (snapshot) => {
-        allLicenses = [];
-        snapshot.forEach(docSnap => {
-          allLicenses.push({ id: docSnap.id, ...docSnap.data() });
+    let licensesUnsub = null;
+    function startLicensesListener() {
+      if (licensesUnsub) { licensesUnsub(); licensesUnsub = null; }
+      try {
+        licensesUnsub = onSnapshot(collection(db, "pro_licenses"), (snapshot) => {
+          allLicenses = [];
+          snapshot.forEach(docSnap => {
+            allLicenses.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          allLicenses.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+          saveLicensesLocal();
+          renderLicensesTable();
+          updateLicensesKpi();
+        }, (err) => {
+          console.warn("Firestore licenses error, using local fallback:", err);
+          loadLicensesLocal();
         });
-        allLicenses.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-        saveLicensesLocal();
-        renderLicensesTable();
-        updateLicensesKpi();
-      }, (err) => {
-        console.warn("Firestore licenses error, using local fallback:", err);
+      } catch (e) {
         loadLicensesLocal();
-      });
-    } catch (e) {
-      loadLicensesLocal();
+      }
     }
 
     window.generateAndSaveKey = async function(count = 1) {
@@ -2748,21 +2647,47 @@
       return !!(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
     }
 
+    function showAdminLoginError(msg) {
+      const errEl = document.getElementById('loginError');
+      if (!errEl) return;
+      if (!msg) {
+        errEl.style.display = 'none';
+        errEl.textContent = '';
+        return;
+      }
+      errEl.textContent = msg;
+      errEl.style.display = 'block';
+    }
+
     window.handleAdminGoogleLogin = async function() {
+      showAdminLoginError('');
+      const btn = document.getElementById('btnAdminGoogleLogin');
+      if (btn) btn.disabled = true;
       try {
         const res = await signInWithPopup(auth, googleProvider);
         const email = (res.user?.email || '').toLowerCase();
-        if (ADMIN_EMAILS.includes(email)) {
-          sessionStorage.setItem('mps_admin_auth', 'true');
-          localStorage.setItem('mps_admin_auth', 'true');
-          window.checkAdminAuth();
-        } else {
-          alert(`บัญชี ${email} ไม่มีสิทธิ์ผู้ดูแลระบบ (ต้องใช้บัญชี premtodev.08710@gmail.com)`);
+        if (!ADMIN_EMAILS.includes(email)) {
+          showAdminLoginError(`⛔ บัญชี ${email} ไม่มีสิทธิ์เข้าถึงระบบผู้ดูแล (อนุญาตเฉพาะอีเมลแอดมินเท่านั้น)`);
           await signOut(auth);
         }
       } catch (err) {
         console.error('Admin Google Login error:', err);
-        alert('ไม่สามารถเข้าสู่ระบบด้วย Google ได้: ' + (err.message || err.code));
+        if (err?.code !== 'auth/popup-closed-by-user') {
+          showAdminLoginError('⚠️ เข้าสู่ระบบไม่สำเร็จ: ' + (err.message || err.code));
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    window.handleAdminLogout = async function() {
+      if (!confirm('คุณต้องการออกจากระบบ Admin ใช่หรือไม่?')) return;
+      try {
+        sessionStorage.removeItem('mps_admin_auth');
+        localStorage.removeItem('mps_admin_auth');
+        await signOut(auth);
+      } catch (err) {
+        console.error('Admin logout error:', err);
       }
     };
 
@@ -3044,13 +2969,29 @@
 
     onAuthStateChanged(auth, (user) => {
       currentAdminUser = user;
+      const overlay = document.getElementById('loginOverlay');
+      const dashboard = document.getElementById('adminDashboard');
+      const loadingEl = document.getElementById('adminAuthLoading');
+      const authBox = document.getElementById('adminAuthBox');
       const banner = document.getElementById('adminGoogleAuthBanner');
+      const emailBadge = document.getElementById('adminEmailBadge');
+
+      if (loadingEl) loadingEl.style.display = 'none';
+      if (authBox) authBox.style.display = 'block';
+
       if (membersUnsub) { membersUnsub(); membersUnsub = null; }
       if (proDownloadsUnsub) { proDownloadsUnsub(); proDownloadsUnsub = null; }
+      if (licensesUnsub) { licensesUnsub(); licensesUnsub = null; }
 
       if (isFirebaseAdmin(user)) {
+        showAdminLoginError('');
+        if (overlay) overlay.style.display = 'none';
+        if (dashboard) dashboard.style.display = 'block';
         if (banner) banner.style.display = 'none';
+        if (emailBadge) emailBadge.textContent = `👤 ${user.email}`;
+
         loadOrSeedProReleaseConfig();
+        startLicensesListener();
 
         membersUnsub = onSnapshot(collection(db, 'members'), (snap) => {
           allMembers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -3065,10 +3006,16 @@
           if (el) el.textContent = snap.size.toLocaleString();
         }, () => {});
       } else {
-        if (banner) banner.style.display = 'block';
+        if (overlay) overlay.style.display = 'flex';
+        if (dashboard) dashboard.style.display = 'none';
+        if (emailBadge) emailBadge.textContent = '';
         allMembers = [];
         updateMembersKpi();
         renderMembersTable();
+
+        if (user && user.email) {
+          showAdminLoginError(`⛔ บัญชี ${user.email} ไม่มีสิทธิ์เข้าถึงหน้าผู้ดูแลระบบ (อนุญาตเฉพาะอีเมลแอดมินเท่านั้น) — กรุณากดปุ่มด้านล่างเพื่อเลือกบัญชีแอดมิน`);
+        }
       }
     });
   </script>

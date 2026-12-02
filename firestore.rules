@@ -95,7 +95,7 @@ service cloud.firestore {
       allow read, create, update, delete: if true;
     }
     match /pro_licenses/{licenseId} {
-      allow read, create, update, delete: if true;
+      allow read, create, update, delete: if isAdmin();
     }
   }
 }
