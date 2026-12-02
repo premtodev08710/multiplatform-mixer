@@ -2132,11 +2132,16 @@
       renderProMemberGate(currentUser, currentMemberData);
     };
 
-    window.copyAnnualKey = function(keyStr) {
+    window.copyAnnualKey = function(keyStr, btnEl) {
       navigator.clipboard.writeText(keyStr).then(() => {
-        window.showToast('คัดลอกรหัส Pro รายปีเรียบร้อยแล้ว นำไปวางในแอปได้เลย!', '🔑');
+        if (btnEl) {
+          const orig = btnEl.innerHTML;
+          btnEl.innerHTML = '✅ ก๊อปปี้แล้ว!';
+          setTimeout(() => { btnEl.innerHTML = orig; }, 2200);
+        }
+        window.showToast('ก๊อปปี้ Product Key เรียบร้อยแล้ว นำไปวางในแอปได้เลย!', '🔑');
       }).catch(() => {
-        window.showToast('รหัส Pro รายปี: ' + keyStr, '🔑');
+        window.showToast('Product Key: ' + keyStr, '🔑');
       });
     };
 
@@ -2539,26 +2544,45 @@
 
     function renderAnnualKeyCardHtml(user, memberData) {
       if (!memberData?.annualApproved || !memberData?.annualKey) return '';
-      const expStr = memberData.annualExpiresAt
-        ? new Date(memberData.annualExpiresAt).toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })
-        : '365 วันนับจากวันที่อนุมัติ';
+      let expStr = '365 วันนับจากวันที่อนุมัติ';
+      let isExpired = false;
+      let daysBadge = '';
+      if (memberData.annualExpiresAt) {
+        const expDate = new Date(memberData.annualExpiresAt);
+        if (!isNaN(expDate.getTime())) {
+          expStr = expDate.toLocaleString('th-TH', {
+            year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+          }) + ' น.';
+          const diffMs = expDate.getTime() - Date.now();
+          isExpired = diffMs <= 0;
+          const daysLeft = Math.max(0, Math.ceil(diffMs / 86400000));
+          daysBadge = isExpired
+            ? `<span class="meta-tag" style="background:var(--red-bg); color:var(--red-ink);">⚠️ หมดอายุแล้ว</span>`
+            : `<span class="meta-tag free">เหลืออีก ${daysLeft} วัน</span>`;
+        }
+      }
       return `
-        <div class="annual-key-card">
+        <div class="annual-key-card" style="${isExpired ? 'border-color:#fca5a5; background:#fff5f5;' : ''}">
           <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-            <span class="meta-tag free" style="font-size:12.5px;">🔑 สมาชิก Pro รายปี (99฿/ปี) — อนุมัติแล้ว</span>
-            <span style="font-size:12px; color:var(--ink-secondary);">หมดอายุ: <strong>${escapeHtml(expStr)}</strong></span>
+            <span class="meta-tag ${isExpired ? '' : 'free'}" style="font-size:12.5px; ${isExpired ? 'background:var(--red-bg); color:var(--red-ink);' : ''}">
+              🔑 Product Key รายปีของคุณ (99฿/ปี)
+            </span>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12.5px; color:var(--ink-secondary);">
+              <span>หมดอายุ: <strong>${escapeHtml(expStr)}</strong></span>
+              ${daysBadge}
+            </div>
           </div>
           <div style="font-size:13px; color:var(--ink-secondary); margin-top:8px;">
-            รหัส Serial Key ของบัญชี <strong>${escapeHtml(user.email || '')}</strong> (แอดมินส่งสำเนาไปที่อีเมลของคุณด้วย):
+            บัญชี: <strong>${escapeHtml(user.email || '')}</strong> — รหัสนี้ถูกบันทึกไว้ในบัญชีของคุณ ล็อกอินกลับมาก๊อปปี้ใหม่ได้ทุกเมื่อ:
           </div>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:4px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:6px;">
             <span class="annual-key-code">${escapeHtml(memberData.annualKey)}</span>
-            <button type="button" class="btn-amber-pill" style="padding:10px 18px; font-size:13.5px;" onclick="copyAnnualKey('${escapeHtml(memberData.annualKey)}')">
-              📋 คัดลอกรหัส
+            <button type="button" class="btn-amber-pill" style="padding:10px 18px; font-size:13.5px;" onclick="copyAnnualKey('${escapeHtml(memberData.annualKey)}', this)">
+              📋 ก๊อปปี้ Product Key
             </button>
           </div>
           <div style="font-size:12.5px; color:var(--ink-secondary); margin-top:8px; line-height:1.6;">
-            <strong>วิธีใส่รหัสในแอป:</strong> เปิดแอป Mix Practice Studio → เข้าหน้า <b>Setup / อัปเกรด Pro</b> → วางรหัสแล้วกด <b>เปิดใช้งาน</b> (ปลดล็อก 32 แทร็ก + 8 FX + ปิดโฆษณาทันที 365 วัน)
+            <strong>วิธีนำ Product Key ไปใส่ในแอป:</strong> เปิดแอป Mix Practice Studio (ตัวฟรี) → เข้าหน้า <b>Setup / อัปเกรด Pro</b> → วางรหัสแล้วกด <b>เปิดใช้งาน</b>
           </div>
         </div>
       `;

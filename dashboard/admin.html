@@ -1699,6 +1699,59 @@
     </div>
   </div>
 
+  <!-- Modal: Send / Edit Annual Product Key & Expiry DateTime -->
+  <div id="sendProductKeyModal" class="lte-modal-overlay" onclick="if(event.target===this) closeSendProductKeyModal()">
+    <div class="lte-modal-dialog" style="max-width: 500px; border-top-color: #17a2b8;">
+      <div class="lte-modal-header">
+        <div>
+          <h3 style="font-size: 16px; font-weight: 700; color: #212529;"><i class="fas fa-key" style="color:#17a2b8;"></i> ส่ง Product Key & กำหนดวันหมดอายุ</h3>
+          <div id="pkModalMemberInfo" style="font-size: 12px; color: #6c757d;"></div>
+        </div>
+        <button type="button" class="btn" onclick="closeSendProductKeyModal()" style="padding: 4px 10px;">✕</button>
+      </div>
+      <form onsubmit="return submitSendProductKey(event)">
+        <div class="lte-modal-body">
+          <input type="hidden" id="pkModalUid" />
+
+          <div style="margin-bottom: 14px;">
+            <label style="display:block; font-size:13px; font-weight:700; color:var(--text-secondary); margin-bottom:5px;">
+              Product Key (สำหรับให้ลูกค้านำไปกรอกในแอป)
+            </label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="pkModalKeyInput" class="login-input mono" style="font-weight:700; letter-spacing:0.04em;" required />
+              <button type="button" class="btn" onclick="regenerateModalProductKey()" title="สุ่มคีย์ใหม่" style="white-space:nowrap;">🎲 สุ่มใหม่</button>
+              <button type="button" class="btn" onclick="copyModalProductKey()" title="คัดลอกคีย์" style="white-space:nowrap;">📋</button>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label for="pkModalExpiryInput" style="display:block; font-size:13px; font-weight:700; color:var(--text-secondary); margin-bottom:5px;">
+              กำหนดวันและเวลาหมดอายุ (Expiry Date & Time)
+            </label>
+            <input type="datetime-local" id="pkModalExpiryInput" class="login-input" required />
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+              <button type="button" class="btn" style="padding:4px 10px; font-size:12px;" onclick="setPkModalExpiryDays(30)">+30 วัน</button>
+              <button type="button" class="btn" style="padding:4px 10px; font-size:12px;" onclick="setPkModalExpiryDays(180)">+6 เดือน</button>
+              <button type="button" class="btn btn-primary" style="padding:4px 10px; font-size:12px;" onclick="setPkModalExpiryDays(365)">+1 ปี (365 วัน)</button>
+              <button type="button" class="btn" style="padding:4px 10px; font-size:12px;" onclick="setPkModalExpiryDays(730)">+2 ปี</button>
+            </div>
+          </div>
+
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-secondary); cursor:pointer; background:#f8f9fa; padding:10px 12px; border-radius:6px; border:1px solid #dee2e6;">
+            <input type="checkbox" id="pkModalOpenGmail" checked />
+            <span>เปิดหน้า Gmail เตรียมส่ง Product Key ไปที่อีเมลลูกค้าด้วยหลังบันทึก</span>
+          </label>
+        </div>
+        <div class="lte-modal-footer">
+          <button type="button" class="btn" onclick="closeSendProductKeyModal()">ยกเลิก</button>
+          <button type="submit" class="btn" id="btnConfirmSendPk" style="background:#17a2b8; border-color:#17a2b8; color:#fff; font-weight:700;">
+            <i class="fas fa-paper-plane"></i> บันทึกและส่ง Product Key
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Admin Add Community Multitrack (AdminLTE Modal) -->
   <div id="adminAddStemModal" class="lte-modal-overlay">
     <div class="lte-modal-dialog" style="max-width: 480px;">
@@ -3108,30 +3161,110 @@
       window.open(buildGmailComposeUrl(m.email, subject, body), '_blank', 'noopener');
     };
 
-    window.approveMemberAnnualPro = async function(uid, email, displayName) {
+    function toLocalDatetimeInputValue(dateObj) {
+      const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date(Date.now() + 365 * 86400000);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatExpiryRemaining(isoStr) {
+      if (!isoStr) return { text: '-', expired: false, daysLeft: null };
+      const exp = new Date(isoStr);
+      if (isNaN(exp.getTime())) return { text: isoStr, expired: false, daysLeft: null };
+      const diffMs = exp.getTime() - Date.now();
+      const daysLeft = Math.ceil(diffMs / 86400000);
+      const dateText = exp.toLocaleString('th-TH', {
+        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+      return {
+        text: dateText,
+        expired: diffMs <= 0,
+        daysLeft: diffMs <= 0 ? 0 : daysLeft
+      };
+    }
+
+    window.setPkModalExpiryDays = function(days) {
+      const target = new Date(Date.now() + Number(days) * 86400000);
+      const input = document.getElementById('pkModalExpiryInput');
+      if (input) input.value = toLocalDatetimeInputValue(target);
+    };
+
+    window.regenerateModalProductKey = function() {
+      const input = document.getElementById('pkModalKeyInput');
+      if (input) input.value = generateSingleYearlyKey();
+    };
+
+    window.copyModalProductKey = function() {
+      const val = (document.getElementById('pkModalKeyInput')?.value || '').trim();
+      if (!val) return;
+      navigator.clipboard.writeText(val).then(() => alert(`คัดลอก Product Key: ${val} แล้ว`));
+    };
+
+    window.copyMemberProductKey = function(keyStr) {
+      navigator.clipboard.writeText(keyStr).then(() => alert(`คัดลอก Product Key: ${keyStr} เรียบร้อยแล้ว`));
+    };
+
+    window.openSendProductKeyModal = function(uid) {
       if (!isFirebaseAdmin(currentAdminUser)) {
         alert('กรุณายืนยันตัวตนด้วย Google Admin ก่อนครับ');
         return;
       }
-      const existing = allMembers.find(x => x.id === uid);
-      const reuseKey = existing?.annualKey || '';
-      const confirmMsg = reuseKey
-        ? `ยืนยันอนุมัติสิทธิ์ Pro รายปี (99฿) ให้ "${email}" (ใช้รหัสเดิม ${reuseKey}) ใช่หรือไม่?`
-        : `ยืนยันอนุมัติสิทธิ์ Pro รายปี (99฿ / 365 วัน) ให้ "${email}"?\n\nระบบจะสร้างรหัส MPS-1Y-... อัตโนมัติ แสดงบนหน้าเว็บสมาชิกทันที และเตรียมหน้าต่าง Gmail ให้กดส่งได้เลย`;
-      if (!confirm(confirmMsg)) return;
+      const m = allMembers.find(x => x.id === uid);
+      if (!m) return;
+      window.closeSlipLightbox();
+
+      document.getElementById('pkModalUid').value = uid;
+      document.getElementById('pkModalMemberInfo').textContent = `${m.displayName || 'สมาชิก'} (${m.email || ''})`;
+      document.getElementById('pkModalKeyInput').value = m.annualKey || generateSingleYearlyKey();
+
+      const defaultExp = m.annualExpiresAt ? new Date(m.annualExpiresAt) : new Date(Date.now() + 365 * 86400000);
+      document.getElementById('pkModalExpiryInput').value = toLocalDatetimeInputValue(defaultExp);
+      document.getElementById('pkModalOpenGmail').checked = !m.annualKey;
+
+      const modal = document.getElementById('sendProductKeyModal');
+      if (modal) modal.style.display = 'flex';
+    };
+
+    window.closeSendProductKeyModal = function() {
+      const modal = document.getElementById('sendProductKeyModal');
+      if (modal) modal.style.display = 'none';
+    };
+
+    window.submitSendProductKey = async function(e) {
+      if (e) e.preventDefault();
+      if (!isFirebaseAdmin(currentAdminUser)) return false;
+
+      const uid = document.getElementById('pkModalUid')?.value;
+      const key = (document.getElementById('pkModalKeyInput')?.value || '').trim().toUpperCase();
+      const expiryLocal = document.getElementById('pkModalExpiryInput')?.value;
+      const shouldOpenGmail = document.getElementById('pkModalOpenGmail')?.checked;
+      const m = allMembers.find(x => x.id === uid);
+
+      if (!uid || !key || !expiryLocal) {
+        alert('กรุณากรอก Product Key และวันเวลาหมดอายุให้ครบถ้วน');
+        return false;
+      }
+
+      const expDate = new Date(expiryLocal);
+      if (isNaN(expDate.getTime())) {
+        alert('รูปแบบวันเวลาหมดอายุไม่ถูกต้อง');
+        return false;
+      }
+
+      const btn = document.getElementById('btnConfirmSendPk');
+      if (btn) btn.disabled = true;
 
       try {
         const now = new Date();
-        const expires = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
-        const key = reuseKey || generateSingleYearlyKey();
-
-        if (!reuseKey) {
+        const isNewKey = !m?.annualKey || m.annualKey !== key;
+        if (isNewKey) {
           await addDoc(collection(db, 'pro_licenses'), {
             key,
-            durationDays: 365,
+            durationDays: Math.max(1, Math.ceil((expDate.getTime() - now.getTime()) / 86400000)),
             plan: 'annual',
             status: 'sent',
-            customerNote: `สมาชิกเว็บ (99฿/ปี): ${displayName || ''} (${email || ''})`.trim(),
+            customerNote: `สมาชิกเว็บ (99฿/ปี): ${m?.displayName || ''} (${m?.email || ''})`.trim(),
+            expiresAt: expDate.toISOString(),
             createdAt: now.toISOString()
           });
         }
@@ -3139,26 +3272,38 @@
         await setDoc(doc(db, 'members', uid), {
           annualApproved: true,
           annualKey: key,
-          annualExpiresAt: expires.toISOString(),
-          annualApprovedAt: now.toISOString(),
+          annualExpiresAt: expDate.toISOString(),
+          annualApprovedAt: m?.annualApprovedAt || now.toISOString(),
           annualApprovedBy: currentAdminUser.email,
           status: 'approved',
           rejectReason: ''
         }, { merge: true });
 
-        window.closeSlipLightbox();
+        const idx = allMembers.findIndex(x => x.id === uid);
+        if (idx >= 0) {
+          allMembers[idx] = {
+            ...allMembers[idx],
+            annualApproved: true,
+            annualKey: key,
+            annualExpiresAt: expDate.toISOString(),
+            status: 'approved'
+          };
+        }
 
-        if (confirm(`✅ อนุมัติรายปีสำเร็จ!\n\nรหัสที่สร้างให้ ${email}:\n${key}\n\n(รหัสแสดงบนหน้าเว็บของสมาชิกเรียบร้อยแล้ว)\n\nต้องการเปิด Gmail เพื่อส่งรหัสนี้ไปที่ ${email} เลยหรือไม่?`)) {
-          // Ensure local member cache has the key immediately before opening Gmail
-          const idx = allMembers.findIndex(x => x.id === uid);
-          if (idx >= 0) {
-            allMembers[idx] = { ...allMembers[idx], annualApproved: true, annualKey: key, annualExpiresAt: expires.toISOString() };
-          }
+        window.closeSendProductKeyModal();
+        if (shouldOpenGmail) {
           window.openGmailSendAnnualKey(uid);
         }
       } catch (err) {
-        alert('❌ อนุมัติรายปีไม่สำเร็จ: ' + err.message);
+        alert('❌ บันทึก Product Key ไม่สำเร็จ: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
       }
+      return false;
+    };
+
+    window.approveMemberAnnualPro = function(uid) {
+      window.openSendProductKeyModal(uid);
     };
 
     window.approveMemberPro = async function(uid, email) {
@@ -3243,11 +3388,17 @@
         ${m.annualKey ? `<div><strong>รหัสคีย์ที่ได้รับ:</strong> <code style="font-weight:700; color:#155724;">${escapeHtml(m.annualKey)}</code></div>` : ''}
       `;
       const actionsEl = document.getElementById('slipModalActions');
-      actionsEl.innerHTML = `
-        <button type="button" class="btn btn-danger" onclick="rejectMemberSlip('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">❌ ปฏิเสธสลิป</button>
-        <button type="button" class="btn" style="background:#17a2b8; border-color:#17a2b8; color:#fff; font-weight:700;" onclick="approveMemberAnnualPro('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}', '${escapeAttr(m.displayName || '')}')">🔑 อนุมัติรายปี + สร้างคีย์ (99฿)</button>
-        <button type="button" class="btn" style="background:#28a745; border-color:#28a745; color:#fff; font-weight:700;" onclick="approveMemberPro('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">👑 อนุมัติ Pro ถาวร (299฿)</button>
-      `;
+      actionsEl.innerHTML = isAnnualReq
+        ? `
+          <button type="button" class="btn btn-danger" onclick="rejectMemberSlip('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">❌ ปฏิเสธสลิป</button>
+          <button type="button" class="btn" onclick="approveMemberPro('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">👑 อนุมัติ Pro ถาวร (299฿)</button>
+          <button type="button" class="btn" style="background:#17a2b8; border-color:#17a2b8; color:#fff; font-weight:700;" onclick="openSendProductKeyModal('${escapeAttr(uid)}')">🔑 ส่ง Product Key (99฿)</button>
+        `
+        : `
+          <button type="button" class="btn btn-danger" onclick="rejectMemberSlip('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">❌ ปฏิเสธสลิป</button>
+          <button type="button" class="btn" onclick="openSendProductKeyModal('${escapeAttr(uid)}')">🔑 ส่ง Product Key (99฿)</button>
+          <button type="button" class="btn" style="background:#28a745; border-color:#28a745; color:#fff; font-weight:700;" onclick="approveMemberPro('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">👑 อนุมัติ Pro ถาวร (299฿)</button>
+        `;
       if (modal) modal.style.display = 'flex';
     };
 
@@ -3316,9 +3467,16 @@
           statusBadges.push(`<span class="badge" style="background:#e9ecef; color:#495057;">🔒 ยังไม่ส่งสลิป</span>`);
         }
 
+        const expInfo = formatExpiryRemaining(m.annualExpiresAt);
         const keyBoxHtml = (m.annualApproved && m.annualKey)
-          ? `<div style="margin-top:6px; font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:700; color:#0c5460; background:#e7f6f8; padding:3px 7px; border-radius:4px; display:inline-block;">
-               ${escapeHtml(m.annualKey)}
+          ? `<div style="margin-top:6px; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+               <span style="font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:700; color:#0c5460; background:#e7f6f8; padding:3px 7px; border-radius:4px; border:1px solid #bee5eb;">
+                 ${escapeHtml(m.annualKey)}
+               </span>
+               <button type="button" class="btn" style="padding:2px 6px; font-size:11px;" onclick="copyMemberProductKey('${escapeAttr(m.annualKey)}')" title="ก๊อปปี้ Product Key">📋</button>
+             </div>
+             <div style="font-size:11px; margin-top:4px; font-weight:600; color:${expInfo.expired ? '#dc3545' : '#155724'};">
+               🕒 หมดอายุ: ${escapeHtml(expInfo.text)} ${expInfo.expired ? '(หมดอายุแล้ว!)' : `(เหลือ ${expInfo.daysLeft} วัน)`}
              </div>
              ${m.annualEmailSent ? `<div style="font-size:10.5px; color:#28a745;">✉️ ส่ง Gmail แล้ว</div>` : ''}`
           : '';
@@ -3332,11 +3490,22 @@
           : `<span style="font-size:12px; color:var(--text-muted);">ยังไม่แนบสลิป</span>`;
 
         const btns = [];
-        if (!m.annualApproved || (m.status === 'slip_submitted' && isAnnualReq)) {
-          btns.push(`<button type="button" class="btn" style="padding:5px 10px; font-size:12px; background:#17a2b8; border-color:#17a2b8; color:#fff; font-weight:700;" onclick="approveMemberAnnualPro('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}', '${escapeAttr(m.displayName || '')}')" title="อนุมัติรายปีและสร้างคีย์อัตโนมัติ">🔑 อนุมัติรายปี</button>`);
-        }
-        if (!m.proApproved) {
-          btns.push(`<button type="button" class="btn" style="padding:5px 10px; font-size:12px; background:#28a745; border-color:#28a745; color:#fff; font-weight:700;" onclick="approveMemberPro('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')" title="อนุมัติ Pro ถาวร 299฿">👑 อนุมัติถาวร</button>`);
+        if (isAnnualReq && m.status === 'slip_submitted') {
+          // 99 THB slip -> primary button is "ส่ง Product Key"
+          btns.push(`<button type="button" class="btn" style="padding:5px 11px; font-size:12px; background:#17a2b8; border-color:#17a2b8; color:#fff; font-weight:700;" onclick="openSendProductKeyModal('${escapeAttr(m.id)}')" title="ส่ง Product Key และกำหนดวันหมดอายุ">🔑 ส่ง Product Key</button>`);
+        } else if (!isAnnualReq && m.status === 'slip_submitted') {
+          // 299 THB slip -> primary button is "อนุมัติ Pro ถาวร"
+          btns.push(`<button type="button" class="btn" style="padding:5px 11px; font-size:12px; background:#28a745; border-color:#28a745; color:#fff; font-weight:700;" onclick="approveMemberPro('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')" title="อนุมัติ Pro ถาวร 299฿">👑 อนุมัติ Pro ถาวร</button>`);
+          btns.push(`<button type="button" class="btn" style="padding:5px 9px; font-size:12px;" onclick="openSendProductKeyModal('${escapeAttr(m.id)}')" title="ส่ง Product Key รายปี">🔑 ส่ง Product Key</button>`);
+        } else {
+          if (!m.annualApproved) {
+            btns.push(`<button type="button" class="btn" style="padding:5px 10px; font-size:12px; background:#17a2b8; border-color:#17a2b8; color:#fff; font-weight:700;" onclick="openSendProductKeyModal('${escapeAttr(m.id)}')" title="ส่ง Product Key รายปี">🔑 ส่ง Product Key</button>`);
+          } else {
+            btns.push(`<button type="button" class="btn" style="padding:5px 9px; font-size:12px;" onclick="openSendProductKeyModal('${escapeAttr(m.id)}')" title="แก้ไข Product Key หรือวันหมดอายุ">📅 แก้วันหมดอายุ</button>`);
+          }
+          if (!m.proApproved) {
+            btns.push(`<button type="button" class="btn" style="padding:5px 10px; font-size:12px; background:#28a745; border-color:#28a745; color:#fff; font-weight:700;" onclick="approveMemberPro('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')" title="อนุมัติ Pro ถาวร 299฿">👑 อนุมัติถาวร</button>`);
+          }
         }
         if (m.annualApproved && m.annualKey) {
           btns.push(`<button type="button" class="btn btn-primary" style="padding:5px 10px; font-size:12px;" onclick="openGmailSendAnnualKey('${escapeAttr(m.id)}')" title="เปิด Gmail ส่งรหัสคีย์ให้สมาชิก">📧 ส่งคีย์ Gmail</button>`);
