@@ -2106,23 +2106,23 @@
     const PLAN_CONFIG = {
       annual: {
         id: 'annual',
-        title: 'Pro รายปี (Serial Key)',
+        title: 'รหัส Pro Code รายปี (ใส่ในแอปฟรี)',
         price: 99,
         priceText: '99.00 บาท',
         unit: '/ ปี (365 วัน)',
         qrSrc: 'assets/pro-qr-99.jpg',
-        qrFile: 'MixPracticeStudio-Pro-Annual-QR-99.jpg',
-        summary: 'รับรหัส MPS-1Y-... ส่งให้ในหน้าเว็บและอีเมลทันทีหลังอนุมัติ (ใช้กรอกปลดล็อกในแอปบน Windows / macOS / iOS)'
+        qrFile: 'MixPracticeStudio-Pro-Code-QR-99.jpg',
+        summary: '⚡ คนละแบบกับตัว 299฿: แพ็กเกจนี้จะได้เป็น "รหัส Pro Code (MPS-1Y-...)" เพื่อนำไปกรอกปลดล็อกในแอปตัวฟรี (ไม่ได้ลิงก์โหลดแอปตัว Pro แยก • ใช้ได้กับ Windows / macOS / iOS)'
       },
       lifetime: {
         id: 'lifetime',
-        title: 'Pro ถาวร (โหลดตัว Pro)',
+        title: 'แอปตัว Pro ถาวร (โหลดแอปแยก)',
         price: 299,
         priceText: '299.00 บาท',
         unit: 'จ่ายครั้งเดียว ตลอดชีพ',
         qrSrc: 'assets/pro-qr-299.jpg',
-        qrFile: 'MixPracticeStudio-Pro-Lifetime-QR-299.jpg',
-        summary: 'ปลดล็อกปุ่มดาวน์โหลดแอปตัว Pro ถาวรครบ 4 ระบบ (Windows / macOS / Android Pro / iOS) ไม่มีโฆษณา'
+        qrFile: 'MixPracticeStudio-Pro-App-QR-299.jpg',
+        summary: '👑 ได้สิทธิ์ปลดล็อกปุ่มดาวน์โหลด "แอปตัว Pro แยกต่างหาก" ไม่ต้องกรอกรหัส ไม่หมดอายุ โหลดได้ครบ 4 ระบบ (Windows / macOS / Android Pro / iOS) ไม่มีโฆษณาถาวร'
       }
     };
 
@@ -2454,24 +2454,30 @@
         : '';
 
       const planPickerHtml = forcePlan ? '' : `
-        <div style="font-size:13px; font-weight:700; color:var(--ink-primary); margin-bottom:4px;">ขั้นตอนที่ 1: เลือกแพ็กเกจที่ต้องการ</div>
+        <div style="font-size:13px; font-weight:700; color:var(--ink-primary); margin-bottom:4px;">ขั้นตอนที่ 1: เลือกแบบที่ต้องการ (2 แบบนี้ต่างกัน กรุณาอ่านก่อนโอน)</div>
         <div class="plan-picker-grid">
           <button type="button" class="plan-card ${activePlanKey === 'annual' ? 'selected' : ''}" onclick="selectProPlan('annual')">
             <div class="plan-card-head">
-              <span style="font-weight:800; font-size:14.5px;">🔑 Pro รายปี (รับคีย์)</span>
-              <span class="meta-tag">ประหยัด</span>
+              <span style="font-weight:800; font-size:14.5px;">🔑 แบบที่ 1: รหัส Pro Code รายปี</span>
+              <span class="meta-tag">ได้เป็นรหัสโค้ด</span>
             </div>
             <div class="plan-price">99฿ <small>/ ปี (365 วัน)</small></div>
-            <div class="plan-desc">รับรหัส <code>MPS-1Y-...</code> กรอกในแอปฟรีได้ทันที (Windows / macOS / iOS) ส่งให้ทั้งในหน้าเว็บและอีเมล</div>
+            <div class="plan-desc">
+              • ได้เป็น <strong>รหัสโค้ด <code>MPS-1Y-...</code></strong> เอาไปกรอกใน<strong>แอปตัวฟรี</strong>ที่โหลดไว้<br>
+              • ไม่ใช่การโหลดแอปตัว Pro แยก (ใช้ได้กับ Windows / macOS / iOS)
+            </div>
           </button>
 
           <button type="button" class="plan-card ${activePlanKey === 'lifetime' ? 'selected' : ''}" onclick="selectProPlan('lifetime')">
             <div class="plan-card-head">
-              <span style="font-weight:800; font-size:14.5px;">👑 Pro ถาวร (โหลดตัว Pro)</span>
-              <span class="meta-tag pro">คุ้มที่สุด</span>
+              <span style="font-weight:800; font-size:14.5px;">👑 แบบที่ 2: แอปตัว Pro ถาวร</span>
+              <span class="meta-tag pro">ได้ลิงก์โหลดตัว Pro</span>
             </div>
             <div class="plan-price">299฿ <small>ครั้งเดียว ตลอดชีพ</small></div>
-            <div class="plan-desc">ปลดล็อกปุ่มโหลดแอปตัว Pro ถาวรครบ 4 ระบบ (Windows / macOS / <strong>Android Pro</strong> / iOS) ไม่มีโฆษณา</div>
+            <div class="plan-desc">
+              • ปลดล็อกปุ่ม<strong>ดาวน์โหลดแอปตัว Pro แยกต่างหาก</strong> ไม่ต้องกรอกรหัส<br>
+              • โหลดได้ครบ 4 ระบบ (Windows / macOS / <strong>Android Pro</strong> / iOS) ใช้ถาวร
+            </div>
           </button>
         </div>
       `;
@@ -2567,19 +2573,19 @@
           <div class="plan-picker-grid">
             <div class="plan-card" style="cursor:default;">
               <div class="plan-card-head">
-                <span style="font-weight:800; font-size:15px;">🔑 Pro รายปี (รับรหัสคีย์)</span>
-                <span class="meta-tag">ประหยัด</span>
+                <span style="font-weight:800; font-size:15px;">🔑 แบบที่ 1: รหัส Pro Code รายปี</span>
+                <span class="meta-tag">ได้เป็นรหัสโค้ด</span>
               </div>
               <div class="plan-price">99฿ <small>/ ปี (365 วัน)</small></div>
-              <div class="plan-desc">• ปลดล็อก 32 แทร็ก + 8 FX + ปิดโฆษณา 1 ปี<br>• ใช้กรอกในแอปฟรีได้ทันที (Windows / macOS / iOS)<br>• ส่งคีย์ให้ในหน้าเว็บและอีเมลหลังแอดมินอนุมัติ</div>
+              <div class="plan-desc">• ได้เป็น <strong>รหัส Pro Code</strong> เอาไปกรอกปลดล็อกใน<strong>แอปตัวฟรี</strong> (ไม่ได้โหลดแอปตัว Pro แยก)<br>• ปลดล็อก 32 แทร็ก + 8 FX + ปิดโฆษณา 1 ปี (Windows / macOS / iOS)<br>• ส่งรหัสให้ในหน้าเว็บและอีเมลหลังแอดมินอนุมัติ</div>
             </div>
             <div class="plan-card selected" style="cursor:default;">
               <div class="plan-card-head">
-                <span style="font-weight:800; font-size:15px;">👑 Pro ถาวร (โหลดตัว Pro)</span>
-                <span class="meta-tag pro">คุ้มที่สุด</span>
+                <span style="font-weight:800; font-size:15px;">👑 แบบที่ 2: แอปตัว Pro ถาวร</span>
+                <span class="meta-tag pro">ได้ลิงก์โหลดตัว Pro</span>
               </div>
               <div class="plan-price">299฿ <small>ครั้งเดียว ตลอดชีพ</small></div>
-              <div class="plan-desc">• ปลดล็อกปุ่มดาวน์โหลดแอปตัว Pro ถาวรตลอดชีพ<br>• ครบ 4 ระบบ (Windows / macOS / <strong>Android Pro</strong> / iOS)<br>• อัปเดตฟรี ไม่มีโฆษณาถาวร</div>
+              <div class="plan-desc">• ปลดล็อกปุ่ม<strong>ดาวน์โหลดแอปตัว Pro แยกต่างหาก</strong> ไม่ต้องใส่รหัส<br>• ครบ 4 ระบบ (Windows / macOS / <strong>Android Pro</strong> / iOS)<br>• ใช้งานถาวรตลอดชีพ อัปเดตฟรี ไม่มีโฆษณา</div>
             </div>
           </div>
 
