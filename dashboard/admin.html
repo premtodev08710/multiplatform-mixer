@@ -3270,6 +3270,7 @@
         }
 
         await setDoc(doc(db, 'members', uid), {
+          proApproved: false,
           annualApproved: true,
           annualKey: key,
           annualExpiresAt: expDate.toISOString(),
@@ -3283,6 +3284,7 @@
         if (idx >= 0) {
           allMembers[idx] = {
             ...allMembers[idx],
+            proApproved: false,
             annualApproved: true,
             annualKey: key,
             annualExpiresAt: expDate.toISOString(),
