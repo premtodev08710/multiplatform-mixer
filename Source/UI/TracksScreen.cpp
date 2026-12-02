@@ -140,7 +140,7 @@ TracksScreen::TracksScreen (AudioEngine& eng, ProjectModel& proj)
     clearButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff4a1a1c));
     addAndMakeVisible (clearButton);
 
-    dragHintLabel.setText ("Tip: Drag & Drop audio files here or drag rows to reorder tracks", juce::dontSendNotification);
+    dragHintLabel.setText (juce::String::fromUTF8 ("เคล็ดลับ: ลากไฟล์เสียงมาวางที่นี่ หรือลากแถวเพื่อจัดลำดับแทร็ก"), juce::dontSendNotification);
     dragHintLabel.setFont (juce::FontOptions (11.0f));
     dragHintLabel.setColour (juce::Label::textColourId, ConsoleLookAndFeel::textMuted);
     dragHintLabel.setJustificationType (juce::Justification::centredRight);
@@ -193,20 +193,20 @@ TracksScreen::TracksScreen (AudioEngine& eng, ProjectModel& proj)
 
     trackLoopLabel.setFont (juce::FontOptions (11.0f));
     trackLoopLabel.setColour (juce::Label::textColourId, juce::Colour (0xffffb74d));
-    trackLoopLabel.setText ("Loop: [00:00.00 - 00:00.00]", juce::dontSendNotification);
+    trackLoopLabel.setText (juce::String::fromUTF8 ("วนซ้ำ: [00:00.00 - 00:00.00]"), juce::dontSendNotification);
     addAndMakeVisible (trackLoopLabel);
 
     // Setup table columns
     trackTable.setModel (this);
     trackTable.setRowHeight (26);
-    trackTable.getHeader().addColumn ("Move", 1, 62, 55, 70);
-    trackTable.getHeader().addColumn ("Slot", 2, 60, 40, 80);
-    trackTable.getHeader().addColumn ("File Name", 3, 260, 150, 450);
-    trackTable.getHeader().addColumn ("Channels", 4, 90, 70, 120);
-    trackTable.getHeader().addColumn ("Duration", 5, 95, 75, 140);
-    trackTable.getHeader().addColumn ("Sample Rate", 6, 95, 75, 140);
-    trackTable.getHeader().addColumn ("Assigned To", 7, 110, 80, 180);
-    trackTable.getHeader().addColumn ("Clear", 8, 48, 40, 60);
+    trackTable.getHeader().addColumn (juce::String::fromUTF8 ("ย้าย"), 1, 62, 55, 70);
+    trackTable.getHeader().addColumn (juce::String::fromUTF8 ("ช่อง"), 2, 60, 40, 80);
+    trackTable.getHeader().addColumn (juce::String::fromUTF8 ("ชื่อไฟล์"), 3, 260, 150, 450);
+    trackTable.getHeader().addColumn (juce::String::fromUTF8 ("แชนเนล"), 4, 90, 70, 120);
+    trackTable.getHeader().addColumn (juce::String::fromUTF8 ("ความยาว"), 5, 95, 75, 140);
+    trackTable.getHeader().addColumn (juce::String::fromUTF8 ("อัตราสุ่ม"), 6, 95, 75, 140);
+    trackTable.getHeader().addColumn (juce::String::fromUTF8 ("กำหนดไปยัง"), 7, 110, 80, 180);
+    trackTable.getHeader().addColumn (juce::String::fromUTF8 ("ล้าง"), 8, 48, 40, 60);
     addAndMakeVisible (trackTable);
 
     addChildComponent (progressOverlay);
@@ -233,7 +233,7 @@ void TracksScreen::timerCallback()
     const int64_t len = s.getLength();
     const double sr = engine.getSampleRate();
 
-    trackPlayButton.setButtonText (isPlaying ? "⏸ PAUSE" : "▶ PLAY");
+    trackPlayButton.setButtonText (isPlaying ? juce::String::fromUTF8 ("⏸ พัก") : juce::String::fromUTF8 ("▶ เล่น"));
     trackPlayButton.setColour (juce::TextButton::buttonColourId, isPlaying ? juce::Colour (0xfff57f17) : juce::Colour (0xff2e7d32));
     trackLoopButton.setToggleState (s.getLoopEnabled(), juce::dontSendNotification);
 
@@ -257,7 +257,7 @@ void TracksScreen::timerCallback()
         masterTimeline.setTotalLength (0, sr);
         masterTimeline.setPlayhead (0.0);
         trackTimeLabel.setText ("--:-- / --:--", juce::dontSendNotification);
-        trackLoopLabel.setText ("No Tracks Loaded", juce::dontSendNotification);
+        trackLoopLabel.setText (juce::String::fromUTF8 ("ยังไม่มีแทร็ก"), juce::dontSendNotification);
     }
 }
 

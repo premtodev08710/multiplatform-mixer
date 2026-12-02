@@ -57,7 +57,7 @@ public:
 private:
     void timerCallback() override;
 
-    juce::TextButton backButton { "< Mixer" };
+    juce::TextButton backButton { juce::String::fromUTF8 ("< กลับมิกเซอร์") };
     void importAudioFiles();
     void importAudioFilesInternal();
     void importFolderStems();
@@ -70,19 +70,19 @@ private:
     AudioEngine& engine;
     ProjectModel& project;
 
-    juce::TextButton importButton { "IMPORT AUDIO FILES (MULTI)" };
-    juce::TextButton importFolderButton { "IMPORT STEMS FOLDER" };
-    juce::TextButton clearButton { "CLEAR ALL TRACKS" };
+    juce::TextButton importButton { juce::String::fromUTF8 ("นำเข้าไฟล์เสียงหลายไฟล์") };
+    juce::TextButton importFolderButton { juce::String::fromUTF8 ("นำเข้าโฟลเดอร์สเต็ม") };
+    juce::TextButton clearButton { juce::String::fromUTF8 ("ล้างแทร็กทั้งหมด") };
     juce::Label dragHintLabel;
 
     // Dedicated Master Multitrack Timeline & Zoom Workspace
     TimelineRangeComponent masterTimeline;
-    juce::TextButton trackPlayButton { "▶ PLAY" };
-    juce::TextButton trackStopButton { "■ STOP" };
-    juce::TextButton trackLoopButton { "🔁 LOOP" };
+    juce::TextButton trackPlayButton { juce::String::fromUTF8 ("▶ เล่น") };
+    juce::TextButton trackStopButton { juce::String::fromUTF8 ("■ หยุด") };
+    juce::TextButton trackLoopButton { juce::String::fromUTF8 ("🔁 วนซ้ำ") };
     juce::TextButton trackSetAButton { "[ A ]" };
     juce::TextButton trackSetBButton { "[ B ]" };
-    juce::TextButton trackAllButton  { "ALL" };
+    juce::TextButton trackAllButton  { juce::String::fromUTF8 ("ทั้งหมด") };
     juce::Label trackTimeLabel;
     juce::Label trackLoopLabel;
 

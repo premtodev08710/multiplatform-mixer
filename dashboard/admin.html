@@ -715,6 +715,20 @@
         ⚠️ ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (กรุณากรอก admin / 1234)
       </div>
 
+      <button type="button" class="btn-login" onclick="handleAdminGoogleLogin()" style="background: #ffffff; color: #1f2937; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.35);">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+          <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+          <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+          <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+        </svg>
+        <span>เข้าสู่ระบบ Admin ด้วย Google (แนะนำ)</span>
+      </button>
+
+      <div style="text-align: center; font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+        — หรือใช้รหัสผ่านแอดมินสำรอง —
+      </div>
+
       <form id="adminLoginForm" onsubmit="return handleAdminLogin(event)">
         <div class="login-field">
           <label for="adminUsername">ชื่อผู้ใช้งาน (Username)</label>
@@ -849,6 +863,11 @@
       <button class="tab-btn" onclick="switchTab('licensesTab', this)" id="btnTabLicenses">
         <span>🔑 รหัส Pro รายปี (Key Generator)</span>
         <span class="tab-badge" id="tabBadgeLicenses" style="background: rgba(168, 85, 247, 0.2); color: #c084fc;">0</span>
+      </button>
+      <button class="tab-btn" onclick="switchTab('membersTab', this)" id="btnTabMembers">
+        <span>👑 สมาชิก & อนุมัติสลิป Pro</span>
+        <span class="tab-badge" id="tabBadgeMembers" style="background: rgba(245, 158, 11, 0.22); color: #fcd34d;">0</span>
+        <span class="tab-badge" id="tabBadgePendingSlips" style="background: rgba(244, 63, 94, 0.28); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.5); display: none;">⏳ 0 รอตรวจ</span>
       </button>
     </div>
 
@@ -1328,6 +1347,169 @@
         </div>
       </div>
     </div>
+
+    <!-- TAB 6: PRO MEMBERS & PROMPTPAY SLIP APPROVAL -->
+    <div id="membersTab" class="tab-content">
+      <!-- Google Admin Verification Gate Banner -->
+      <div id="adminGoogleAuthBanner" class="panel" style="border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.08); margin-bottom: 20px; display: none;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;">
+          <div>
+            <div style="font-size: 16px; font-weight: 800; color: #fde68a;">🔐 ยืนยันสิทธิ์แอดมินด้วย Google (จำเป็นสำหรับดูสลิป & กดอนุมัติ Pro)</div>
+            <div id="adminGoogleAuthSubtext" style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">
+              เนื่องจากข้อมูลสมาชิก สลิปโอนเงิน และลิงก์ตัว Pro ถูกล็อกสิทธิ์ใน Firestore Rules กรุณาล็อกอินด้วยบัญชีแอดมิน (premtodev.08710@gmail.com)
+            </div>
+          </div>
+          <button type="button" class="btn" onclick="handleAdminGoogleLogin()" style="background: #ffffff; color: #1f2937; font-weight: 800; padding: 10px 18px;">
+            <span>🔵 ยืนยันตัวตนด้วย Google Admin</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Members KPI Strip -->
+      <div class="kpi-grid" style="margin-bottom: 20px;">
+        <div class="kpi-card">
+          <div class="kpi-label"><span>สมาชิกทั้งหมด</span><span>👥</span></div>
+          <div class="kpi-value" id="kpiMembersTotal">0</div>
+          <div class="kpi-sub">บัญชีที่สมัครผ่าน Google / อีเมล</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label"><span>รอตรวจสลิป (Pending)</span><span>🧾</span></div>
+          <div class="kpi-value" id="kpiMembersPendingSlips" style="color: #fbbf24;">0</div>
+          <div class="kpi-sub">ส่งสลิป 299 บาทแล้ว รอแอดมินอนุมัติ</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label"><span>อนุมัติ Pro แล้ว</span><span>👑</span></div>
+          <div class="kpi-value" id="kpiMembersApproved" style="color: #34d399;">0</div>
+          <div class="kpi-sub">สมาชิกที่เห็นปุ่มดาวน์โหลดตัว Pro</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-label"><span>ยอดดาวน์โหลด Pro</span><span>⬇️</span></div>
+          <div class="kpi-value" id="kpiProDownloads" style="color: #60a5fa;">0</div>
+          <div class="kpi-sub">จำนวนครั้งที่สมาชิกโหลดไฟล์ Pro</div>
+        </div>
+      </div>
+
+      <!-- Members Approval Table -->
+      <div class="panel" style="margin-bottom: 20px;">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>👑 รายชื่อสมาชิก & ตรวจสอบสลิปโอนเงิน (299 บาท)</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+            <select id="memberStatusFilter" class="login-input" style="padding: 6px 12px; font-size: 13px; width: auto;" onchange="renderMembersTable()">
+              <option value="all">ทุกสถานะ</option>
+              <option value="slip_submitted">⏳ ส่งสลิปแล้ว (รอตรวจ)</option>
+              <option value="approved">✅ อนุมัติ Pro แล้ว</option>
+              <option value="pending">🔒 ยังไม่ส่งสลิป</option>
+              <option value="rejected">❌ สลิปไม่ผ่าน</option>
+            </select>
+            <input
+              type="text"
+              id="memberSearchInput"
+              placeholder="🔍 ค้นหาชื่อ, อีเมล, เบอร์/FB..."
+              class="login-input"
+              style="padding: 6px 14px; font-size: 13px; width: 240px;"
+              oninput="renderMembersTable()"
+            />
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>สมาชิก (ชื่อ / อีเมล)</th>
+                <th>สลิปโอนเงิน</th>
+                <th>ข้อมูลติดต่อ / หมายเหตุ</th>
+                <th>สถานะ</th>
+                <th style="text-align: right;">อนุมัติ / จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody">
+              <tr>
+                <td colspan="5" class="empty-state">กรุณายืนยันตัวตนด้วย Google Admin เพื่อโหลดรายชื่อสมาชิก</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pro Release Download URLs Manager -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>📦 จัดการลิงก์ดาวน์โหลดแอปตัว Pro (Firestore: pro_releases/current)</span>
+          </div>
+          <button type="button" class="btn btn-public" onclick="seedDefaultProReleaseUrls()" style="padding: 6px 14px; font-size: 12px;">
+            🔄 เติมค่าเริ่มต้น GitHub Release (pro-v1.0.4)
+          </button>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;">
+          ลิงก์เหล่านี้จะถูกส่งให้เฉพาะสมาชิกที่ได้รับอนุมัติสิทธิ์ Pro แล้วเท่านั้น (ไม่สามารถเข้าถึงได้หากไม่ได้ล็อกอินและได้รับอนุมัติ)
+        </p>
+        <form id="proReleaseForm" onsubmit="return saveProReleaseUrls(event)" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px;">
+          <div>
+            <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">เวอร์ชัน (Version)</label>
+            <input type="text" id="proRelVersion" class="login-input" placeholder="v1.0.4" />
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">🪟 Windows Pro (.zip)</label>
+            <input type="url" id="proRelWinZip" class="login-input" placeholder="https://github.com/.../MixPracticeStudioPro-Windows-x64.zip" />
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">🪟 Windows Pro (.exe)</label>
+            <input type="url" id="proRelWinExe" class="login-input" placeholder="https://github.com/.../MixPracticeStudioPro.exe" />
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">🍏 macOS Pro (.zip)</label>
+            <input type="url" id="proRelMacZip" class="login-input" placeholder="https://github.com/.../MixPracticeStudioPro-macOS.zip" />
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">🍏 macOS Pro (.pkg)</label>
+            <input type="url" id="proRelMacPkg" class="login-input" placeholder="https://github.com/.../MixPracticeStudioPro.pkg" />
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">🤖 Android Pro (.apk)</label>
+            <input type="url" id="proRelAndroidApk" class="login-input" placeholder="https://github.com/.../MixPracticeStudioPro.apk" />
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">🤖 Android Pro (.zip)</label>
+            <input type="url" id="proRelAndroidZip" class="login-input" placeholder="https://github.com/.../MixPracticeStudioPro-Android-APK.zip" />
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">📱 iOS Pro (.ipa)</label>
+            <input type="url" id="proRelIosIpa" class="login-input" placeholder="https://github.com/.../MixPracticeStudioPro.ipa" />
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; color:var(--text-secondary); margin-bottom:4px;">📱 iOS Pro (.zip)</label>
+            <input type="url" id="proRelIosZip" class="login-input" placeholder="https://github.com/.../MixPracticeStudioPro-iOS-IPA.zip" />
+          </div>
+          <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+            <button type="submit" class="btn btn-public" id="btnSaveProRelease" style="padding: 10px 22px; font-weight: 700;">
+              💾 บันทึกลิงก์ดาวน์โหลดตัว Pro
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Full-Size Slip Preview Lightbox -->
+  <div id="slipLightboxModal" class="login-overlay" style="display: none; z-index: 10001;" onclick="if(event.target===this) closeSlipLightbox()">
+    <div class="login-card" style="max-width: 560px; text-align: left;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+        <div>
+          <h3 id="slipModalTitle" style="font-size: 16px; font-weight: 800; color: #fff;">🧾 ตรวจสอบสลิปโอนเงิน</h3>
+          <div id="slipModalSub" style="font-size: 12px; color: var(--text-secondary);"></div>
+        </div>
+        <button type="button" class="btn" onclick="closeSlipLightbox()" style="padding: 4px 10px;">✕</button>
+      </div>
+      <div style="text-align: center; background: rgba(0,0,0,0.4); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
+        <img id="slipLightboxImg" src="" alt="สลิปโอนเงิน" style="max-width: 100%; max-height: 62vh; border-radius: 8px; object-fit: contain;" />
+      </div>
+      <div id="slipModalMeta" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.6;"></div>
+      <div id="slipModalActions" style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;"></div>
+    </div>
   </div>
 
   <!-- Modal: Admin Add Community Multitrack -->
@@ -1478,11 +1660,19 @@
       collection, 
       onSnapshot, 
       doc, 
+      getDoc,
       setDoc,
       addDoc,
       deleteDoc,
       increment
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDrnDzAK1WLPgdKRUq__zYpHpag6vOFUQ8",
@@ -1496,6 +1686,9 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
 
     let allInstalls = [];
     let allDownloadEvents = [];
@@ -2525,6 +2718,359 @@
       if (elSent) elSent.textContent = sent.toLocaleString();
       if (badge) badge.textContent = available;
     }
+
+    // =========================================================================
+    // TAB 6: PRO MEMBERS, SLIP APPROVAL & PRO RELEASE URL MANAGER
+    // =========================================================================
+    const ADMIN_EMAILS = ['premtodev.08710@gmail.com'];
+    const DEFAULT_PRO_RELEASE = {
+      version: 'v1.0.4',
+      windowsZipUrl: 'https://github.com/premtodev08710/multiplatform-mixer/releases/download/pro-v1.0.4/MixPracticeStudioPro-Windows-x64.zip',
+      windowsExeUrl: 'https://github.com/premtodev08710/multiplatform-mixer/releases/download/pro-v1.0.4/MixPracticeStudioPro.exe',
+      windowsZipSize: '6 MB',
+      macosZipUrl: 'https://github.com/premtodev08710/multiplatform-mixer/releases/download/pro-v1.0.4/MixPracticeStudioPro-macOS.zip',
+      macosPkgUrl: 'https://github.com/premtodev08710/multiplatform-mixer/releases/download/pro-v1.0.4/MixPracticeStudioPro.pkg',
+      macosZipSize: '4.4 MB',
+      androidApkUrl: 'https://github.com/premtodev08710/multiplatform-mixer/releases/download/pro-v1.0.4/MixPracticeStudioPro.apk',
+      androidZipUrl: 'https://github.com/premtodev08710/multiplatform-mixer/releases/download/pro-v1.0.4/MixPracticeStudioPro-Android-APK.zip',
+      androidApkSize: '36 MB',
+      iosIpaUrl: 'https://github.com/premtodev08710/multiplatform-mixer/releases/download/pro-v1.0.4/MixPracticeStudioPro.ipa',
+      iosZipUrl: 'https://github.com/premtodev08710/multiplatform-mixer/releases/download/pro-v1.0.4/MixPracticeStudioPro-iOS-IPA.zip',
+      iosIpaSize: '4 MB'
+    };
+
+    let allMembers = [];
+    let membersUnsub = null;
+    let proDownloadsUnsub = null;
+    let currentAdminUser = null;
+
+    function isFirebaseAdmin(user) {
+      return !!(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
+    }
+
+    window.handleAdminGoogleLogin = async function() {
+      try {
+        const res = await signInWithPopup(auth, googleProvider);
+        const email = (res.user?.email || '').toLowerCase();
+        if (ADMIN_EMAILS.includes(email)) {
+          sessionStorage.setItem('mps_admin_auth', 'true');
+          localStorage.setItem('mps_admin_auth', 'true');
+          window.checkAdminAuth();
+        } else {
+          alert(`บัญชี ${email} ไม่มีสิทธิ์ผู้ดูแลระบบ (ต้องใช้บัญชี premtodev.08710@gmail.com)`);
+          await signOut(auth);
+        }
+      } catch (err) {
+        console.error('Admin Google Login error:', err);
+        alert('ไม่สามารถเข้าสู่ระบบด้วย Google ได้: ' + (err.message || err.code));
+      }
+    };
+
+    function populateProReleaseForm(data) {
+      const d = data || DEFAULT_PRO_RELEASE;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setVal('proRelVersion', d.version || 'v1.0.4');
+      setVal('proRelWinZip', d.windowsZipUrl);
+      setVal('proRelWinExe', d.windowsExeUrl);
+      setVal('proRelMacZip', d.macosZipUrl);
+      setVal('proRelMacPkg', d.macosPkgUrl);
+      setVal('proRelAndroidApk', d.androidApkUrl);
+      setVal('proRelAndroidZip', d.androidZipUrl);
+      setVal('proRelIosIpa', d.iosIpaUrl);
+      setVal('proRelIosZip', d.iosZipUrl);
+    }
+
+    window.seedDefaultProReleaseUrls = async function() {
+      populateProReleaseForm(DEFAULT_PRO_RELEASE);
+      if (isFirebaseAdmin(currentAdminUser)) {
+        await window.saveProReleaseUrls();
+      } else {
+        alert('กรุณากดยืนยันตัวตนด้วย Google Admin ก่อนบันทึกครับ');
+      }
+    };
+
+    window.saveProReleaseUrls = async function(e) {
+      if (e) e.preventDefault();
+      if (!isFirebaseAdmin(currentAdminUser)) {
+        alert('กรุณายืนยันตัวตนด้วย Google Admin (premtodev.08710@gmail.com) ก่อนบันทึกครับ');
+        return false;
+      }
+      const btn = document.getElementById('btnSaveProRelease');
+      if (btn) btn.disabled = true;
+      try {
+        const getVal = (id) => (document.getElementById(id)?.value || '').trim();
+        await setDoc(doc(db, 'pro_releases', 'current'), {
+          version: getVal('proRelVersion') || 'v1.0.4',
+          windowsZipUrl: getVal('proRelWinZip'),
+          windowsExeUrl: getVal('proRelWinExe'),
+          windowsZipSize: '6 MB',
+          macosZipUrl: getVal('proRelMacZip'),
+          macosPkgUrl: getVal('proRelMacPkg'),
+          macosZipSize: '4.4 MB',
+          androidApkUrl: getVal('proRelAndroidApk'),
+          androidZipUrl: getVal('proRelAndroidZip'),
+          androidApkSize: '36 MB',
+          iosIpaUrl: getVal('proRelIosIpa'),
+          iosZipUrl: getVal('proRelIosZip'),
+          iosIpaSize: '4 MB',
+          updatedAt: new Date().toISOString(),
+          updatedBy: currentAdminUser.email
+        }, { merge: true });
+        alert('✅ บันทึกลิงก์ดาวน์โหลดแอปตัว Pro เรียบร้อยแล้ว!');
+      } catch (err) {
+        alert('❌ บันทึกไม่สำเร็จ: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+      return false;
+    };
+
+    async function loadOrSeedProReleaseConfig() {
+      try {
+        const ref = doc(db, 'pro_releases', 'current');
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          populateProReleaseForm(snap.data());
+        } else {
+          // Auto-seed default GitHub release pro-v1.0.4 URLs on first admin login!
+          await setDoc(ref, {
+            ...DEFAULT_PRO_RELEASE,
+            updatedAt: new Date().toISOString(),
+            updatedBy: currentAdminUser?.email || 'admin'
+          });
+          populateProReleaseForm(DEFAULT_PRO_RELEASE);
+        }
+      } catch (err) {
+        console.warn('loadOrSeedProReleaseConfig notice:', err);
+      }
+    }
+
+    function updateMembersKpi() {
+      const total = allMembers.length;
+      const pendingSlips = allMembers.filter(m => !m.proApproved && m.status === 'slip_submitted').length;
+      const approved = allMembers.filter(m => m.proApproved === true).length;
+
+      const elTotal = document.getElementById('kpiMembersTotal');
+      const elPending = document.getElementById('kpiMembersPendingSlips');
+      const elApproved = document.getElementById('kpiMembersApproved');
+      const badgeTotal = document.getElementById('tabBadgeMembers');
+      const badgePending = document.getElementById('tabBadgePendingSlips');
+
+      if (elTotal) elTotal.textContent = total.toLocaleString();
+      if (elPending) elPending.textContent = pendingSlips.toLocaleString();
+      if (elApproved) elApproved.textContent = approved.toLocaleString();
+      if (badgeTotal) badgeTotal.textContent = total;
+      if (badgePending) {
+        badgePending.style.display = pendingSlips > 0 ? 'inline-flex' : 'none';
+        badgePending.textContent = `⏳ ${pendingSlips} รอตรวจ`;
+      }
+    }
+
+    window.approveMemberPro = async function(uid, email) {
+      if (!isFirebaseAdmin(currentAdminUser)) {
+        alert('กรุณายืนยันตัวตนด้วย Google Admin ก่อนครับ');
+        return;
+      }
+      if (!confirm(`ยืนยันอนุมัติสิทธิ์ดาวน์โหลดตัว Pro ให้บัญชี "${email}" ใช่หรือไม่?`)) return;
+      try {
+        await setDoc(doc(db, 'members', uid), {
+          proApproved: true,
+          status: 'approved',
+          approvedAt: new Date().toISOString(),
+          approvedBy: currentAdminUser.email,
+          rejectReason: ''
+        }, { merge: true });
+        window.closeSlipLightbox();
+      } catch (err) {
+        alert('❌ อนุมัติไม่สำเร็จ: ' + err.message);
+      }
+    };
+
+    window.rejectMemberSlip = async function(uid, email) {
+      if (!isFirebaseAdmin(currentAdminUser)) {
+        alert('กรุณายืนยันตัวตนด้วย Google Admin ก่อนครับ');
+        return;
+      }
+      const reason = prompt(`ระบุเหตุผลที่ปฏิเสธสลิปของ "${email}" (เช่น ยอดเงินไม่ตรง / ภาพไม่ชัด):`, 'ยอดโอนไม่ตรงหรือไม่พบยอดในบัญชี กรุณาตรวจสอบและส่งสลิปใหม่');
+      if (reason === null) return;
+      try {
+        await setDoc(doc(db, 'members', uid), {
+          proApproved: false,
+          status: 'rejected',
+          rejectReason: reason.trim()
+        }, { merge: true });
+        window.closeSlipLightbox();
+      } catch (err) {
+        alert('❌ อัพเดตสถานะไม่สำเร็จ: ' + err.message);
+      }
+    };
+
+    window.revokeMemberPro = async function(uid, email) {
+      if (!isFirebaseAdmin(currentAdminUser)) return;
+      if (!confirm(`ต้องการยกเลิกสิทธิ์ดาวน์โหลดตัว Pro ของ "${email}" ใช่หรือไม่?`)) return;
+      try {
+        await setDoc(doc(db, 'members', uid), {
+          proApproved: false,
+          status: 'pending'
+        }, { merge: true });
+      } catch (err) {
+        alert('❌ ยกเลิกสิทธิ์ไม่สำเร็จ: ' + err.message);
+      }
+    };
+
+    window.deleteMemberRecord = async function(uid, email) {
+      if (!isFirebaseAdmin(currentAdminUser)) return;
+      if (!confirm(`ต้องการลบข้อมูลสมาชิก "${email}" ออกจากฐานข้อมูลใช่หรือไม่?`)) return;
+      try {
+        await deleteDoc(doc(db, 'members', uid));
+      } catch (err) {
+        alert('❌ ลบไม่สำเร็จ: ' + err.message);
+      }
+    };
+
+    window.openSlipLightbox = function(uid) {
+      const m = allMembers.find(x => x.id === uid);
+      if (!m || !m.slipImage) return;
+      const modal = document.getElementById('slipLightboxModal');
+      document.getElementById('slipModalTitle').textContent = `🧾 สลิปของ ${m.displayName || m.email || uid}`;
+      document.getElementById('slipModalSub').textContent = `${m.email || ''} • ส่งเมื่อ ${formatDateTime(m.slipSubmittedAt)}`;
+      document.getElementById('slipLightboxImg').src = m.slipImage;
+      document.getElementById('slipModalMeta').innerHTML = `
+        <div><strong>ช่องทางติดต่อ:</strong> ${escapeHtml(m.slipContact || '-')}</div>
+        <div><strong>หมายเหตุ / เวลาโอน:</strong> ${escapeHtml(m.slipNote || '-')}</div>
+        <div><strong>ยอดที่แจ้ง:</strong> ${Number(m.slipAmount || 299)} บาท</div>
+      `;
+      const actionsEl = document.getElementById('slipModalActions');
+      actionsEl.innerHTML = m.proApproved
+        ? `<button type="button" class="btn btn-danger" onclick="revokeMemberPro('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">⛔ ยกเลิกสิทธิ์ Pro</button>
+           <button type="button" class="btn" onclick="closeSlipLightbox()">ปิด</button>`
+        : `<button type="button" class="btn btn-danger" onclick="rejectMemberSlip('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">❌ ปฏิเสธสลิป</button>
+           <button type="button" class="btn" style="background:#10b981; border-color:#059669; color:#04110b; font-weight:800;" onclick="approveMemberPro('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">✅ อนุมัติสิทธิ์ Pro ทันที</button>`;
+      if (modal) modal.style.display = 'flex';
+    };
+
+    window.closeSlipLightbox = function() {
+      const modal = document.getElementById('slipLightboxModal');
+      if (modal) modal.style.display = 'none';
+    };
+
+    window.renderMembersTable = function() {
+      const tbody = document.getElementById('membersTableBody');
+      if (!tbody) return;
+      if (!isFirebaseAdmin(currentAdminUser)) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">🔐 กรุณากดปุ่ม "ยืนยันตัวตนด้วย Google Admin" ด้านบนเพื่อดูและอนุมัติสลิปสมาชิก</td></tr>`;
+        return;
+      }
+
+      const filter = document.getElementById('memberStatusFilter')?.value || 'all';
+      const search = (document.getElementById('memberSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = allMembers.filter(m => {
+        const effStatus = m.proApproved ? 'approved' : (m.status || 'pending');
+        if (filter !== 'all' && effStatus !== filter) return false;
+        if (!search) return true;
+        return (
+          (m.displayName || '').toLowerCase().includes(search) ||
+          (m.email || '').toLowerCase().includes(search) ||
+          (m.slipContact || '').toLowerCase().includes(search) ||
+          (m.slipNote || '').toLowerCase().includes(search)
+        );
+      });
+
+      // Sort: slip_submitted first, then newest
+      filtered.sort((a, b) => {
+        const score = (x) => (!x.proApproved && x.status === 'slip_submitted') ? 0 : (x.proApproved ? 2 : 1);
+        if (score(a) !== score(b)) return score(a) - score(b);
+        return new Date(b.slipSubmittedAt || b.lastLoginAt || b.createdAt || 0) - new Date(a.slipSubmittedAt || a.lastLoginAt || a.createdAt || 0);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-state">ไม่พบรายชื่อสมาชิกตามเงื่อนไขที่เลือก</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(m => {
+        const effStatus = m.proApproved ? 'approved' : (m.status || 'pending');
+        let badgeHtml = `<span class="badge" style="background:rgba(148,163,184,0.16); color:#cbd5e1;">🔒 ยังไม่ส่งสลิป</span>`;
+        if (effStatus === 'slip_submitted') {
+          badgeHtml = `<span class="badge" style="background:rgba(245,158,11,0.2); color:#fbbf24; border:1px solid rgba(245,158,11,0.45);">⏳ รอตรวจสลิป</span>`;
+        } else if (effStatus === 'approved') {
+          badgeHtml = `<span class="badge" style="background:rgba(16,185,129,0.2); color:#34d399; border:1px solid rgba(16,185,129,0.45);">👑 อนุมัติ Pro แล้ว</span>`;
+        } else if (effStatus === 'rejected') {
+          badgeHtml = `<span class="badge" style="background:rgba(244,63,94,0.2); color:#fb7185; border:1px solid rgba(244,63,94,0.45);">❌ สลิปไม่ผ่าน</span>`;
+        }
+
+        const slipCell = m.slipImage
+          ? `<button type="button" onclick="openSlipLightbox('${escapeAttr(m.id)}')" style="background:none; border:1px solid rgba(0,229,255,0.4); border-radius:8px; padding:3px; cursor:pointer; display:inline-flex; flex-direction:column; align-items:center; gap:3px;">
+               <img src="${m.slipImage}" alt="สลิป" style="width:64px; height:64px; object-fit:cover; border-radius:6px;" />
+               <span style="font-size:10px; color:#7dd3fc;">🔍 ดูรูปใหญ่</span>
+             </button>`
+          : `<span style="font-size:12px; color:var(--text-muted);">ยังไม่แนบสลิป</span>`;
+
+        const actionBtns = m.proApproved
+          ? `<button type="button" class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="revokeMemberPro('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')">⛔ ยกเลิก Pro</button>`
+          : `<button type="button" class="btn" style="padding:5px 12px; font-size:12px; background:#10b981; border-color:#059669; color:#04110b; font-weight:800;" onclick="approveMemberPro('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')">✅ อนุมัติ Pro</button>
+             ${m.slipImage ? `<button type="button" class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="rejectMemberSlip('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')">❌ ปฏิเสธ</button>` : ''}`;
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:700; color:#fff;">${escapeHtml(m.displayName || 'สมาชิก')}</div>
+              <div style="font-size:12px; color:var(--cyan);">${escapeHtml(m.email || '-')}</div>
+              <div style="font-size:11px; color:var(--text-muted);">
+                ${m.provider === 'google' ? '🔵 Google' : '✉️ Email'} • สมัคร ${formatDateTime(m.createdAt)}
+              </div>
+            </td>
+            <td>${slipCell}</td>
+            <td style="font-size:12px; max-width:220px;">
+              <div><strong>ติดต่อ:</strong> ${escapeHtml(m.slipContact || '-')}</div>
+              <div style="color:var(--text-secondary);"><strong>หมายเหตุ:</strong> ${escapeHtml(m.slipNote || '-')}</div>
+              ${m.slipSubmittedAt ? `<div style="font-size:11px; color:#7dd3fc;">ส่งสลิป: ${formatDateTime(m.slipSubmittedAt)}</div>` : ''}
+            </td>
+            <td>
+              ${badgeHtml}
+              ${m.approvedAt && m.proApproved ? `<div style="font-size:11px; color:var(--text-muted); margin-top:4px;">อนุมัติ: ${formatDateTime(m.approvedAt)}</div>` : ''}
+            </td>
+            <td style="text-align:right; white-space:nowrap;">
+              <div style="display:inline-flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+                ${actionBtns}
+                <button type="button" class="btn btn-danger" style="padding:5px 8px; font-size:12px;" onclick="deleteMemberRecord('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')" title="ลบสมาชิก">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      currentAdminUser = user;
+      const banner = document.getElementById('adminGoogleAuthBanner');
+      if (membersUnsub) { membersUnsub(); membersUnsub = null; }
+      if (proDownloadsUnsub) { proDownloadsUnsub(); proDownloadsUnsub = null; }
+
+      if (isFirebaseAdmin(user)) {
+        if (banner) banner.style.display = 'none';
+        loadOrSeedProReleaseConfig();
+
+        membersUnsub = onSnapshot(collection(db, 'members'), (snap) => {
+          allMembers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          updateMembersKpi();
+          renderMembersTable();
+        }, (err) => {
+          console.warn('Members snapshot error:', err);
+        });
+
+        proDownloadsUnsub = onSnapshot(collection(db, 'pro_download_events'), (snap) => {
+          const el = document.getElementById('kpiProDownloads');
+          if (el) el.textContent = snap.size.toLocaleString();
+        }, () => {});
+      } else {
+        if (banner) banner.style.display = 'block';
+        allMembers = [];
+        updateMembersKpi();
+        renderMembersTable();
+      }
+    });
   </script>
 </body>
 </html>

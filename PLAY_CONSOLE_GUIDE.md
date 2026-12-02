@@ -1,73 +1,101 @@
-# Privacy Policy & Play Console Data Safety Guide
-**Application**: Mix Practice Studio (com.mixpractice.studio)  
-**Last Updated**: October 2026
+# Google Play release guide — 4 November 2026
 
----
+## Agreed product model
 
-## 1. นโยบายความเป็นส่วนตัว (Privacy Policy)
+| Listing | Package | Price | Limits | Advertising |
+| --- | --- | --- | --- | --- |
+| Mix Practice Studio | `com.mixpractice.studio` | Free | 8 tracks, 2 FX slots; project saving available | AdMob interstitial |
+| Mix Practice Studio Pro | `com.mixpractice.studio.pro` | THB 299 initially; THB 599 later | 32 tracks, 8 FX slots | None |
 
-### ภาพรวม (Overview)
-Mix Practice Studio เคารพความเป็นส่วนตัวของผู้ใช้งาน นโยบายนี้อธิบายเกี่ยวกับการประมวลผลข้อมูลเมื่อใช้งานแอปพลิเคชัน
+These are separate paid/free listings, not an in-app lifetime purchase. Neither
+Android edition includes Play Billing. Do not create `mps_pro_lifetime` for this
+release. The date for changing the Pro price has not been specified.
 
-### ข้อมูลที่แอปพลิเคชันเข้าถึงและประมวลผล (Data Collection & Usage)
-1. **ไฟล์เสียงและการจัดเก็บ (Audio Files & Storage)**
-   - สิทธิ์: `READ_MEDIA_AUDIO` / `READ_EXTERNAL_STORAGE`
-   - วัตถุประสงค์: เพื่อเปิด นำเข้า และเล่นไฟล์เสียง Multitrack (WAV, AIFF, MP3, FLAC) ที่ผู้ใช้เลือกเข้ามาฝึกมิกซ์เสียง
-   - การส่งออก: แอปประมวลผลไฟล์เสียงบนตัวเครื่อง (On-device Processing) เท่านั้น **ไม่มีการอัปโหลดไฟล์เสียงของผู้ใช้ขึ้นเซิร์ฟเวอร์ใดๆ ทั้งสิ้น**
+Pro is unlocked in the native build and has no advertising SDK, AdMob metadata,
+advertising ID permission, serial activation form, or in-app purchase/restore UI.
+The Free app links to the Pro Play listing without showing a hard-coded price.
+Free does not activate the desktop 14-day trial or import desktop licenses.
 
-2. **การวิเคราะห์การติดตั้งและการใช้งานพื้นฐาน (App Telemetry & Analytics)**
-   - บริการ: Google Firebase Firestore
-   - ข้อมูลที่บันทึก: Install ID (UUID สุ่มขึ้นมาประจำเครื่อง), ยี่ห้อ/รุ่นอุปกรณ์, สถาปัตยกรรม CPU, จำนวนครั้งที่เปิดใช้งาน, เวอร์ชันแอปพลิเคชัน
-   - วัตถุประสงค์: เพื่อวิเคราะห์ความเข้ากันได้ของอุปกรณ์ ปรับปรุงเสถียรภาพ และตรวจนับจำนวนการติดตั้ง
+## Build
 
-3. **โฆษณา (Advertisements)**
-   - บริการ: Google AdMob SDK
-   - ข้อมูลที่ประมวลผล: Advertising ID (AD_ID) เพื่อแสดงโฆษณาคั่นหน้า (Interstitial Ad) แบบข้ามได้หลัง 5 วินาที สำหรับผู้ใช้ Free Edition
-   - ผู้ใช้สามารถอัปเกรดเป็น **Pro Lifetime** เพื่อปิดการแสดงโฆษณาทั้งหมดอย่างถาวร
+Requirements: Java 17, Gradle 8.13, AGP 8.13.2, Android SDK 36, build tools 36,
+NDK 27.1.12297006 and CMake 3.22.1.
 
-4. **การชำระเงินและระบบสมาชิก (In-App Purchases & Billing)**
-   - บริการ: Google Play In-app Billing API (com.android.billingclient)
-   - ข้อมูล: Purchase Token และ Order ID เพื่อตรวจสอบและปลดล็อกสิทธิ์การใช้งาน Pro Lifetime
-   - ข้อมูลบัตรเครดิตหรือข้อมูลการเงินทั้งหมดถูกจัดการโดย Google Play อย่างปลอดภัย โดยที่ผู้พัฒนาไม่สามารถเข้าถึงข้อมูลการชำระเงินโดยตรงได้
+```sh
+cd android
+./gradlew bundleFreeRelease bundleProRelease assembleFreeRelease assembleProRelease
+```
 
-5. **ติดต่อเรา (Contact Information)**
-   - หากมีข้อสงสัยเกี่ยวกับนโยบายความเป็นส่วนตัว สามารถติดต่อทีมงานได้ที่ support หรือช่องทางทางการของ Mix Practice Studio
+Outputs under `android/app/build/outputs`:
 
-### ลิงก์ Privacy Policy URL สำหรับกรอกใน Play Console
-สามารถเปิดใช้งาน **GitHub Pages** (Settings > Pages > Source: `Deploy from a branch` > Branch: `main` > Folder: `/docs`) แล้วใช้ URL นี้ได้ทันที:
-- **`https://premtodev08710.github.io/multiplatform_mixer/privacy-policy.html`**
-(หรือ `https://premtodev08710.github.io/multiplatform_mixer/`)
+- `bundle/freeRelease/app-free-release.aab`
+- `bundle/proRelease/app-pro-release.aab`
+- `apk/free/release/app-free-release.apk`
+- `apk/pro/release/app-pro-release.apk`
 
----
+Version code 4 / version name 1.0.3; target API 36; minimum API 29.
+Both native ABIs must be rebuilt with 16 KB ELF load-segment alignment.
+Do not upload the old workspace-root AAB (version 1.0.2, target API 34,
+Billing 7.1.1, 4 KB native alignment).
 
-## 2. คู่มือการกรอก Google Play Console (Data Safety Form)
+The existing signing certificate must remain consistent for the Free package.
+Keep the keystore private. Never upload a keystore or its passwords to Play;
+package registration uses the public certificate and a signed APK only.
+Do not distribute the paid Pro APK through public GitHub releases.
 
-เมื่อส่งแอปเข้า Google Play Console ให้กรอกในส่วน **App Content > Data Safety** ดังนี้:
+## Free advertising behavior
 
-### Does your app collect or share any of the required user data types?
-- **Yes**
+- Existing production interstitial: `ca-app-pub-7548699861335461/5536980202`.
+- Debug builds request Google's sample interstitial; release builds request only
+  the production unit. No fallback to sample inventory in release.
+- UMP updates consent at launch and gates SDK initialization/requests on
+  `canRequestAds()`. Configure and publish the corresponding regional messages
+  in AdMob before distributing in regions that require them.
+- Preloading never opens an ad. No startup or screen-navigation ads.
+- At most one interstitial per process session, on a user pressing STOP while
+  audio was playing, after at least three minutes. No-fill does not block mixing.
+- Setup contains an advertising privacy-options entry point.
+- Closing/countdown behavior belongs to the Google SDK; do not promise a fixed
+  five-second skip time.
 
-### Is all of the user data collected by your app encrypted in transit?
-- **Yes** (ใช้ HTTPS / SSL ในการเชื่อมต่อทั้งหมด)
+AdMob account approval does not establish app approval. The app currently needs
+its Play listing linked and an app review. Verify app-ads.txt at the developer
+website shown in the Play listing.
 
-### Data Types:
+## Before submitting for review
 
-| Data Type | Collected? | Shared? | Purpose | Ephemeral? |
-| :--- | :--- | :--- | :--- | :--- |
-| **Device or other IDs** (Advertising ID, Install UUID) | Yes | Yes (กับ AdMob) | App functionality, Analytics, Advertising | No |
-| **Financial Info** (Purchase history) | Yes | No | Account management, App functionality (In-app purchase) | No |
-| **Audio files** | **No** (ประมวลผลบนเครื่องเท่านั้น Not transmitted) | No | N/A | N/A |
+1. Register both package names in Android developer verification. For an existing
+   package, prove ownership with its eligible signing certificate and the signed
+   APK requested by the console.
+2. Create two app listings in Thai. Choose Free for the original package and Paid
+   for `.pro`. App Signing terms and legal declarations require owner approval.
+3. Configure the Pro paid-download price as THB 299. Do not publish Pro as Free;
+   a published free listing cannot later be converted into a paid listing.
+4. Publish a current privacy policy and app terms at stable HTTPS URLs. The old
+   GitHub Pages URL in the previous guide returns 404; do not submit it.
+5. Complete store descriptions, icon, feature graphic, real Android screenshots,
+   support contact, category, age rating, target audience, app access and Data
+   safety separately for Free and Pro.
+6. Declare advertising for Free and no advertising for Pro. Both currently send
+   installation/device/app-usage telemetry to Firestore, so Pro must not claim
+   that it collects no data merely because it has no ads.
+7. Review deployed Firestore security. Local rules permit unauthenticated reads
+   and writes to telemetry, and unrestricted access to `pro_licenses`. This is
+   source evidence, not verification of the deployed rules. Do not change the
+   production rules without checking the dashboard's authentication requirements.
+8. Confirm the appropriate JUCE 8 license and third-party notices for distribution.
+9. Use internal testing first. On Android 16, verify file import, Thai filenames,
+   long two-/32-track playback, save/reopen, background/foreground, audio outputs,
+   Free limits and Pro entitlements, and that Pro makes zero advertising requests.
+10. Test Free ads with a debug build and test inventory, including consent,
+    rejection/privacy options, offline/no-fill and the STOP timing. Never click
+    live ads for testing.
 
----
+## Sources checked
 
-## 3. การตั้งค่าสินค้าใน Google Play Console (In-App Product)
-
-1. ไปที่ **Google Play Console** > เลือกแอป `Mix Practice Studio`
-2. เมนูด้านซ้าย: **Monetize with Play** > **In-app products**
-3. คลิกปุ่ม **Create product**:
-   - **Product ID**: `mps_pro_lifetime`
-   - **Name**: `Mix Practice Studio Pro (Lifetime)`
-   - **Description**: `ปลดล็อกฟังก์ชัน Pro 32 แทร็ก, 8 FX Rack และปิดโฆษณาถาวร ซื้อครั้งเดียวใช้งานได้ตลอดชีพ`
-   - **Status**: Active
-   - **Default Price**: 299.00 THB (หรือกำหนดราคาตามค่าเงินแต่ละประเทศ)
-4. กดบันทึก (**Save**) และเปิดใช้งาน (**Activate**)
+- [Target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878)
+- [Paid/free pricing rules](https://support.google.com/googleplay/android-developer/answer/6334373)
+- [16 KB compatibility](https://developer.android.com/guide/practices/page-sizes)
+- [UMP integration](https://developers.google.com/admob/android/privacy)
+- [Mobile Ads data disclosure](https://developers.google.com/admob/android/privacy/play-data-disclosure)
+- [Trader declaration](https://support.google.com/googleplay/android-developer/answer/17594752)

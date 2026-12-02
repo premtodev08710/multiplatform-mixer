@@ -4,17 +4,17 @@ plugins {
 
 android {
     namespace 'com.mixpractice.studio'
-    compileSdk 34
+    compileSdk 36
     // Match the NDK installed by nttld/setup-ndk in the Android workflow.
-    ndkVersion '26.1.10909125'
+    ndkVersion '27.1.12297006'
 
     defaultConfig {
         applicationId "com.mixpractice.studio"
         // JUCE 8.0.15 uses Android's AFontMatcher API (introduced in API 29).
         minSdk 29
-        targetSdk 34
-        versionCode 3
-        versionName "1.0.2"
+        targetSdk 36
+        versionCode 5
+        versionName "1.0.4"
 
         ndk {
             abiFilters 'arm64-v8a', 'armeabi-v7a'
@@ -25,9 +25,26 @@ android {
                 cppFlags "-std=c++17 -O3 -fno-math-errno"
                 arguments "-DJUCE_BUILD_CONFIGURATION=Release",
                           "-DJUCE_WEB_BROWSER=0",
-                          "-DJUCE_USE_CURL=0"
+                          "-DJUCE_USE_CURL=0",
+                          "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
                 targets "MixPracticeStudio"
             }
+        }
+    }
+
+    flavorDimensions "edition"
+    productFlavors {
+        free {
+            dimension "edition"
+            applicationId "com.mixpractice.studio"
+            resValue "string", "app_name", "Mix Practice Studio"
+            externalNativeBuild.cmake.arguments "-DMPS_ANDROID_PRO=OFF"
+        }
+        pro {
+            dimension "edition"
+            applicationId "com.mixpractice.studio.pro"
+            resValue "string", "app_name", "Mix Practice Studio Pro"
+            externalNativeBuild.cmake.arguments "-DMPS_ANDROID_PRO=ON"
         }
     }
 
@@ -48,8 +65,8 @@ android {
     }
 
     lintOptions {
-        checkReleaseBuilds false
-        abortOnError false
+        checkReleaseBuilds true
+        abortOnError true
     }
 
     buildTypes {
@@ -77,6 +94,8 @@ android {
             "../../external/JUCE/modules/juce_core/native/javacore/app",
             "../../external/JUCE/modules/juce_gui_basics/native/javaopt/app"
         ]
+        // These editions are separate Play listings; neither sells an in-app unlock.
+        main.java.exclude '**/PlayBillingHelper.java'
     }
 
     compileOptions {
@@ -93,6 +112,6 @@ android {
 }
 
 dependencies {
-    implementation 'com.google.android.gms:play-services-ads:22.6.0'
-    implementation 'com.android.billingclient:billing:7.1.1'
+    freeImplementation 'com.google.android.gms:play-services-ads:25.5.0'
+    freeImplementation 'com.google.android.ump:user-messaging-platform:4.0.0'
 }

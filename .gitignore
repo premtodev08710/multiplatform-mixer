@@ -7,6 +7,7 @@ external/JUCE/
 # Executables and App Bundles
 *.exe
 *.apk
+*.aab
 *.ipa
 *.pkg
 *.app/
@@ -33,3 +34,5 @@ scene.scn
 dist/
 app v1/
 x32 ios/
+functions/node_modules/
+functions/.env

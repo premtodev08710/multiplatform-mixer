@@ -19,7 +19,23 @@ public class MainActivity extends JuceActivity {
         // Report install & active user telemetry directly in background thread
         TelemetryHelper.reportAppLaunchAsync(this);
 
-        // Initialize Google Play Billing and check existing purchases
-        PlayBillingHelper.getInstance(this);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AdMobHelper.onResume(this);
+    }
+
+    @Override
+    protected void onPause() {
+        AdMobHelper.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        AdMobHelper.onDestroy(this);
+        super.onDestroy();
     }
 }

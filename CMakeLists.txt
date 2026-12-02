@@ -127,6 +127,11 @@ endif()
 
 #==============================================================================
 # Main GUI Application (Free Edition)
+option(MPS_ANDROID_PRO "Build the paid Android listing with all Pro features" OFF)
+set(MPS_MAIN_PRO_VERSION 0)
+if(ANDROID AND MPS_ANDROID_PRO)
+    set(MPS_MAIN_PRO_VERSION 1)
+endif()
 juce_add_gui_app(MixPracticeStudio
     PRODUCT_NAME "Mix Practice Studio"
     COMPANY_NAME "Mix Practice Studio"
@@ -149,7 +154,7 @@ juce_add_gui_app(MixPracticeStudio
 )
 target_sources(MixPracticeStudio PRIVATE ${MPS_COMMON_SOURCES})
 target_compile_definitions(MixPracticeStudio PRIVATE
-    MPS_PRO_VERSION=0
+    MPS_PRO_VERSION=${MPS_MAIN_PRO_VERSION}
     JUCE_CORE_INCLUDE_JNI_HELPERS=1
     JUCE_USE_MP3AUDIOFORMAT=1
     JUCE_USE_FLAC=1
@@ -170,6 +175,8 @@ endif()
 # JUCE's Android Java bootstrap loads this library by its fixed name.
 if(ANDROID)
     set_target_properties(MixPracticeStudio PROPERTIES OUTPUT_NAME juce_jni)
+    set_target_properties(MixPracticeStudio PROPERTIES JUCE_VERSION "1.0.3")
+    target_link_options(MixPracticeStudio PRIVATE "-Wl,-z,max-page-size=16384")
     # JUCE's Android Activity calls these native callbacks from onResume/onNewIntent.
     target_compile_definitions(MixPracticeStudio PRIVATE
         JUCE_PUSH_NOTIFICATIONS=1

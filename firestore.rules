@@ -1,6 +1,76 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'premtodev.08710@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+      );
+    }
+
+    function isApprovedMember() {
+      return isSignedIn() && (
+        isAdmin() ||
+        (exists(/databases/$(database)/documents/members/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/members/$(request.auth.uid)).data.proApproved == true)
+      );
+    }
+
+    // Admin list (managed only by admin / Firebase Console)
+    match /admins/{adminEmail} {
+      allow read: if isSignedIn() && request.auth.token.email == adminEmail;
+      allow write: if isAdmin();
+    }
+
+    // Registered members & PromptPay slip submissions
+    match /members/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+
+      // New member registration: cannot self-approve
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.proApproved == false
+        && request.resource.data.status in ['pending', 'slip_submitted']
+        && !('approvedAt' in request.resource.data)
+        && !('approvedBy' in request.resource.data);
+
+      // Member self-update (login timestamp, profile, or slip submission) — cannot modify approval fields
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.proApproved == resource.data.proApproved
+        && request.resource.data.get('approvedAt', null) == resource.data.get('approvedAt', null)
+        && request.resource.data.get('approvedBy', null) == resource.data.get('approvedBy', null)
+        && (
+          request.resource.data.status == resource.data.status ||
+          (resource.data.proApproved == false && request.resource.data.status in ['pending', 'slip_submitted'])
+        )
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // Pro release download URLs — readable ONLY by approved Pro members or admin
+    match /pro_releases/{docId} {
+      allow read: if isApprovedMember();
+      allow write: if isAdmin();
+    }
+
+    // Audit log of Pro app downloads
+    match /pro_download_events/{eventId} {
+      allow create: if isApprovedMember()
+        && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Existing public telemetry & community collections
     match /installs/{installId} {
       allow read, create, update: if true;
       allow delete: if false;

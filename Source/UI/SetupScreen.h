@@ -26,7 +26,7 @@ public:
     std::function<void()> onBack;
 
 private:
-    juce::TextButton backButton { "< Mixer Console" };
+    juce::TextButton backButton { juce::String::fromUTF8 ("< กลับมิกเซอร์") };
     void timerCallback() override;
 
     AudioEngine& engine;
@@ -37,8 +37,8 @@ private:
 
     juce::Label titleLabel;
     juce::Label statusLabel;
-    juce::TextButton useSpeakersButton { "Switch to MacBook Speakers" };
-    juce::TextButton useHeadphonesButton { "Switch to Headphones" };
+    juce::TextButton useSpeakersButton { juce::String::fromUTF8 ("ใช้ลำโพง MacBook") };
+    juce::TextButton useHeadphonesButton { juce::String::fromUTF8 ("ใช้หูฟัง") };
 
     // Sample Rate Quick Selector
     juce::Label sampleRateLabel;
@@ -53,8 +53,8 @@ private:
     juce::TextEditor x32IpEditor;
     juce::Label x32PortLabel;
     juce::TextEditor x32PortEditor;
-    juce::TextButton x32ConnectButton { "CONNECT TO X32" };
-    juce::TextButton x32AutoDiscoverButton { "AUTO DISCOVER" };
+    juce::TextButton x32ConnectButton { juce::String::fromUTF8 ("เชื่อมต่อ X32") };
+    juce::TextButton x32AutoDiscoverButton { juce::String::fromUTF8 ("ค้นหาอัตโนมัติ") };
     juce::Label x32StatusLabel;
 
     // Pro License & Billing Panel

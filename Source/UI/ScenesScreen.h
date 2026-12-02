@@ -33,14 +33,14 @@ private:
     AudioEngine& engine;
     ProjectModel& project;
 
-    juce::TextButton newSceneButton { "+ CREATE NEW SCENE (สร้างซีนใหม่)" };
+    juce::TextButton newSceneButton { juce::String::fromUTF8 ("+ สร้างซีนใหม่ (CREATE NEW SCENE)") };
     juce::TextButton saveProjectButton { "SAVE PROJECT FILE" };
     juce::TextButton loadProjectButton { "LOAD PROJECT FILE" };
     juce::ToggleButton copyAudioToggle { "Copy audio into project folder" };
 
-    juce::TextButton captureSceneButton { "SAVE SCENE (บันทึกลงเครื่อง)" };
-    juce::TextButton recallSceneButton { "RECALL SCENE (เปิดซีนเดิม)" };
-    juce::TextButton deleteSceneButton { "DELETE (ลบ)" };
+    juce::TextButton captureSceneButton { juce::String::fromUTF8 ("บันทึกซีนลงเครื่อง (SAVE SCENE)") };
+    juce::TextButton recallSceneButton { juce::String::fromUTF8 ("เปิดซีนเดิม (RECALL SCENE)") };
+    juce::TextButton deleteSceneButton { juce::String::fromUTF8 ("ลบซีน (DELETE)") };
     juce::TextButton importScnButton { "IMPORT X32 SCENE (.SCN)" };
     juce::TextEditor sceneNameEditor;
     juce::ListBox sceneList;

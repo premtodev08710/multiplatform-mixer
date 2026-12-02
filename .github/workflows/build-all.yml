@@ -35,16 +35,18 @@ jobs:
       - name: Configure CMake for Windows
         run: cmake -B build-win -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build Windows Standalone App
-        run: cmake --build build-win --config Release --target MixPracticeStudio
+      - name: Build Windows Standalone App (Free + Pro)
+        run: |
+          cmake --build build-win --config Release --target MixPracticeStudio
+          cmake --build build-win --config Release --target MixPracticeStudioPro
 
-      - name: Package Windows Binary
+      - name: Package Windows Binary (Free + Pro)
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist-windows
-          $exe = Get-ChildItem -Path build-win -Filter "*Mix Practice Studio*.exe" -Recurse | Select-Object -First 1
+          $exe = Get-ChildItem -Path build-win/MixPracticeStudio_artefacts -Filter "*Mix Practice Studio*.exe" -Recurse | Select-Object -First 1
           if ($null -ne $exe) {
-            Write-Host "Found target app: $($exe.FullName)"
+            Write-Host "Found Free app: $($exe.FullName)"
             Copy-Item -Path $exe.FullName -Destination dist-windows/
             Copy-Item -Path $exe.FullName -Destination "dist-windows/MixPracticeStudio.exe"
           } else {
@@ -53,21 +55,52 @@ jobs:
           }
           Compress-Archive -Path dist-windows/* -DestinationPath MixPracticeStudio-Windows-x64.zip -Force
 
+          New-Item -ItemType Directory -Force -Path dist-windows-pro
+          $exePro = Get-ChildItem -Path build-win/MixPracticeStudioPro_artefacts -Filter "*Mix Practice Studio Pro*.exe" -Recurse | Select-Object -First 1
+          if ($null -ne $exePro) {
+            Write-Host "Found Pro app: $($exePro.FullName)"
+            Copy-Item -Path $exePro.FullName -Destination dist-windows-pro/
+            Copy-Item -Path $exePro.FullName -Destination "dist-windows-pro/MixPracticeStudioPro.exe"
+          } else {
+            Write-Error "Could not find Mix Practice Studio Pro.exe"
+            exit 1
+          }
+          Compress-Archive -Path dist-windows-pro/* -DestinationPath MixPracticeStudioPro-Windows-x64.zip -Force
+
       - name: Upload Windows Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MixPracticeStudio-Windows-x64
           path: MixPracticeStudio-Windows-x64.zip
 
-      - name: Update GitHub Release
+      - name: Upload Windows Pro Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MixPracticeStudioPro-Windows-x64
+          path: |
+            MixPracticeStudioPro-Windows-x64.zip
+            dist-windows-pro/MixPracticeStudioPro.exe
+
+      - name: Update GitHub Release (Free + Pro)
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for ($i = 1; $i -le 5; $i++) {
-            Write-Host "Attempt $i uploading Windows binaries to release v1.0.1..."
+            Write-Host "Attempt $i uploading Windows Free binaries to release v1.0.1..."
             gh release upload v1.0.1 MixPracticeStudio-Windows-x64.zip dist-windows/MixPracticeStudio.exe --clobber
+            if ($LASTEXITCODE -eq 0) { break }
+            if ($i -eq 5) { exit 1 }
+            Start-Sleep -Seconds 15
+          }
+          gh release view pro-v1.0.4 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create pro-v1.0.4 --title "Mix Practice Studio Pro v1.0.4" --notes "Mix Practice Studio Pro Edition (32 Tracks, 8 FX Rack, Ad-Free)" --latest=false 2>$null
+          }
+          for ($i = 1; $i -le 5; $i++) {
+            Write-Host "Attempt $i uploading Windows Pro binaries to release pro-v1.0.4..."
+            gh release upload pro-v1.0.4 MixPracticeStudioPro-Windows-x64.zip dist-windows-pro/MixPracticeStudioPro.exe --clobber
             if ($LASTEXITCODE -eq 0) { exit 0 }
             Start-Sleep -Seconds 15
           }
@@ -93,10 +126,12 @@ jobs:
       - name: Configure CMake
         run: cmake -B build-mac -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build macOS App
-        run: cmake --build build-mac --config Release --target MixPracticeStudio
+      - name: Build macOS App (Free + Pro)
+        run: |
+          cmake --build build-mac --config Release --target MixPracticeStudio
+          cmake --build build-mac --config Release --target MixPracticeStudioPro
 
-      - name: Package macOS App
+      - name: Package macOS App (Free + Pro)
         run: |
           APP_PATH="build-mac/MixPracticeStudio_artefacts/Release/Mix Practice Studio.app"
           if [ -x "$APP_PATH/Contents/MacOS/Mix Practice Studio" ]; then
@@ -107,10 +142,26 @@ jobs:
             ditto -c -k --keepParent "$APP_PATH" MixPracticeStudio-macOS.zip
             mkdir -p pkg-root/Applications
             cp -R "$APP_PATH" pkg-root/Applications/
-            pkgbuild --root pkg-root --identifier com.mixpractice.studio --version 1.0.2 MixPracticeStudio.pkg
+            pkgbuild --root pkg-root --identifier com.mixpractice.studio --version 1.0.4 MixPracticeStudio.pkg
             rm -rf pkg-root
           else
-            echo "App not found"
+            echo "Free App not found"
+            exit 1
+          fi
+
+          APP_PRO_PATH="build-mac/MixPracticeStudioPro_artefacts/Release/Mix Practice Studio Pro.app"
+          if [ -x "$APP_PRO_PATH/Contents/MacOS/Mix Practice Studio Pro" ]; then
+            echo "Signing $APP_PRO_PATH"
+            codesign --force --deep --sign - "$APP_PRO_PATH"
+            codesign --verify --deep --strict "$APP_PRO_PATH"
+            echo "Packaging $APP_PRO_PATH"
+            ditto -c -k --keepParent "$APP_PRO_PATH" MixPracticeStudioPro-macOS.zip
+            mkdir -p pkg-root-pro/Applications
+            cp -R "$APP_PRO_PATH" pkg-root-pro/Applications/
+            pkgbuild --root pkg-root-pro --identifier com.mixpractice.studio.pro --version 1.0.4 MixPracticeStudioPro.pkg
+            rm -rf pkg-root-pro
+          else
+            echo "Pro App not found"
             exit 1
           fi
 
@@ -122,14 +173,31 @@ jobs:
             MixPracticeStudio-macOS.zip
             MixPracticeStudio.pkg
 
-      - name: Update GitHub Release
+      - name: Upload macOS Pro Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MixPracticeStudioPro-macOS
+          path: |
+            MixPracticeStudioPro-macOS.zip
+            MixPracticeStudioPro.pkg
+
+      - name: Update GitHub Release (Free + Pro)
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for i in 1 2 3 4 5; do
-            echo "Attempt $i uploading macOS binaries to release v1.0.1..."
+            echo "Attempt $i uploading macOS Free binaries to release v1.0.1..."
             if gh release upload v1.0.1 MixPracticeStudio-macOS.zip MixPracticeStudio.pkg --clobber; then
+              break
+            fi
+            if [ "$i" -eq 5 ]; then exit 1; fi
+            sleep 15
+          done
+          gh release view pro-v1.0.4 >/dev/null 2>&1 || gh release create pro-v1.0.4 --title "Mix Practice Studio Pro v1.0.4" --notes "Mix Practice Studio Pro Edition (32 Tracks, 8 FX Rack, Ad-Free)" --latest=false || true
+          for i in 1 2 3 4 5; do
+            echo "Attempt $i uploading macOS Pro binaries to release pro-v1.0.4..."
+            if gh release upload pro-v1.0.4 MixPracticeStudioPro-macOS.zip MixPracticeStudioPro.pkg --clobber; then
               exit 0
             fi
             sleep 15
@@ -156,7 +224,7 @@ jobs:
       - name: Setup Android NDK
         uses: nttld/setup-ndk@v1
         with:
-          ndk-version: r26b
+          ndk-version: r27b
           link-to-sdk: true
 
       - name: Install Linux build dependencies for JUCE tools
@@ -198,43 +266,62 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
         with:
-          gradle-version: '8.5'
+          gradle-version: '8.13'
 
-      - name: Build Android APK and AAB with Gradle
+      - name: Build Android APK and AAB with Gradle (Free + Pro)
         run: |
           cd android
-          gradle assembleRelease bundleRelease --stacktrace
-          APK_FILE=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          AAB_FILE=$(find app/build/outputs/bundle/release -name "*.aab" | head -n 1)
-          test -n "$APK_FILE"
-          test -n "$AAB_FILE"
-          cp "$APK_FILE" ../MixPracticeStudio.apk
-          cp "$AAB_FILE" ../MixPracticeStudio.aab
+          gradle assembleFreeRelease assembleProRelease bundleFreeRelease bundleProRelease --stacktrace
+          cp app/build/outputs/apk/free/release/app-free-release.apk ../MixPracticeStudio.apk
+          cp app/build/outputs/bundle/freeRelease/app-free-release.aab ../MixPracticeStudio.aab
+          cp app/build/outputs/apk/pro/release/app-pro-release.apk ../MixPracticeStudioPro.apk
+          cp app/build/outputs/bundle/proRelease/app-pro-release.aab ../MixPracticeStudioPro.aab
           cd ..
           if [ -f "MixPracticeStudio.apk" ]; then
             zip -q MixPracticeStudio-Android-APK.zip MixPracticeStudio.apk
+          fi
+          if [ -f "MixPracticeStudioPro.apk" ]; then
+            zip -q MixPracticeStudioPro-Android-APK.zip MixPracticeStudioPro.apk
           fi
 
       - name: Upload Android APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MixPracticeStudio-Android-APK
-          path: android/app/build/outputs/apk/release/*.apk
+          path: android/app/build/outputs/apk/free/release/*.apk
 
       - name: Upload Android AAB (Google Play) Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MixPracticeStudio-Android-AAB
-          path: android/app/build/outputs/bundle/release/*.aab
+          path: android/app/build/outputs/bundle/freeRelease/*.aab
 
-      - name: Update GitHub Release
+      - name: Upload Android Pro APK & AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MixPracticeStudioPro-Android
+          path: |
+            MixPracticeStudioPro.apk
+            MixPracticeStudioPro.aab
+            MixPracticeStudioPro-Android-APK.zip
+
+      - name: Update GitHub Release (Free + Pro)
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for i in 1 2 3 4 5; do
-            echo "Attempt $i uploading Android binaries to release v1.0.1..."
+            echo "Attempt $i uploading Android Free binaries to release v1.0.1..."
             if gh release upload v1.0.1 MixPracticeStudio.apk MixPracticeStudio.aab MixPracticeStudio-Android-APK.zip --clobber; then
+              break
+            fi
+            if [ "$i" -eq 5 ]; then exit 1; fi
+            sleep 15
+          done
+          gh release view pro-v1.0.4 >/dev/null 2>&1 || gh release create pro-v1.0.4 --title "Mix Practice Studio Pro v1.0.4" --notes "Mix Practice Studio Pro Edition (32 Tracks, 8 FX Rack, Ad-Free)" --latest=false || true
+          for i in 1 2 3 4 5; do
+            echo "Attempt $i uploading Android Pro binaries to release pro-v1.0.4..."
+            if gh release upload pro-v1.0.4 MixPracticeStudioPro.apk MixPracticeStudioPro.aab MixPracticeStudioPro-Android-APK.zip --clobber; then
               exit 0
             fi
             sleep 15
@@ -268,25 +355,42 @@ jobs:
             -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_REQUIRED=NO \
             -DCMAKE_XCODE_ATTRIBUTE_DEVELOPMENT_TEAM=""
 
-      - name: Build iOS App with Xcode
+      - name: Build iOS App with Xcode (Free + Pro)
         run: |
           cmake --build build-ios --config Release --target MixPracticeStudio -- \
             -sdk iphoneos \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO
+          cmake --build build-ios --config Release --target MixPracticeStudioPro -- \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO
 
-      - name: Package .ipa
+      - name: Package .ipa (Free + Pro)
         run: |
-          APP_PATH=$(find build-ios -name "*.app" -type d | grep "Release-iphoneos" | head -n 1)
+          APP_PATH=$(find build-ios/MixPracticeStudio_artefacts -name "*.app" -type d | grep "Release-iphoneos" | head -n 1)
           if [ -z "$APP_PATH" ]; then
-            APP_PATH=$(find build-ios -name "*.app" -type d | head -n 1)
+            APP_PATH=$(find build-ios/MixPracticeStudio_artefacts -name "*.app" -type d | head -n 1)
           fi
-          echo "Found app at: $APP_PATH"
+          echo "Found Free app at: $APP_PATH"
+          rm -rf Payload
           mkdir -p Payload
           cp -r "$APP_PATH" Payload/
           zip -qry MixPracticeStudio.ipa Payload
           zip -q MixPracticeStudio-iOS-IPA.zip MixPracticeStudio.ipa
+
+          APP_PRO_PATH=$(find build-ios/MixPracticeStudioPro_artefacts -name "*.app" -type d | grep "Release-iphoneos" | head -n 1)
+          if [ -z "$APP_PRO_PATH" ]; then
+            APP_PRO_PATH=$(find build-ios/MixPracticeStudioPro_artefacts -name "*.app" -type d | head -n 1)
+          fi
+          echo "Found Pro app at: $APP_PRO_PATH"
+          rm -rf Payload
+          mkdir -p Payload
+          cp -r "$APP_PRO_PATH" Payload/
+          zip -qry MixPracticeStudioPro.ipa Payload
+          zip -q MixPracticeStudioPro-iOS-IPA.zip MixPracticeStudioPro.ipa
 
       - name: Upload iOS IPA Artifact
         uses: actions/upload-artifact@v4
@@ -296,14 +400,31 @@ jobs:
             MixPracticeStudio.ipa
             MixPracticeStudio-iOS-IPA.zip
 
-      - name: Update GitHub Release
+      - name: Upload iOS Pro IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MixPracticeStudioPro-iOS-IPA
+          path: |
+            MixPracticeStudioPro.ipa
+            MixPracticeStudioPro-iOS-IPA.zip
+
+      - name: Update GitHub Release (Free + Pro)
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for i in 1 2 3 4 5; do
-            echo "Attempt $i uploading iOS binaries to release v1.0.1..."
+            echo "Attempt $i uploading iOS Free binaries to release v1.0.1..."
             if gh release upload v1.0.1 MixPracticeStudio.ipa MixPracticeStudio-iOS-IPA.zip --clobber; then
+              break
+            fi
+            if [ "$i" -eq 5 ]; then exit 1; fi
+            sleep 15
+          done
+          gh release view pro-v1.0.4 >/dev/null 2>&1 || gh release create pro-v1.0.4 --title "Mix Practice Studio Pro v1.0.4" --notes "Mix Practice Studio Pro Edition (32 Tracks, 8 FX Rack, Ad-Free)" --latest=false || true
+          for i in 1 2 3 4 5; do
+            echo "Attempt $i uploading iOS Pro binaries to release pro-v1.0.4..."
+            if gh release upload pro-v1.0.4 MixPracticeStudioPro.ipa MixPracticeStudioPro-iOS-IPA.zip --clobber; then
               exit 0
             fi
             sleep 15

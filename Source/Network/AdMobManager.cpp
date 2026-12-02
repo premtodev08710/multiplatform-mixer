@@ -42,7 +42,7 @@ void AdMobManager::initialize (bool showOnFirstLoad)
 
     initialized = true;
 
-   #if JUCE_ANDROID
+   #if JUCE_ANDROID && ! MPS_PRO_VERSION
     ensureAdMobHelperClassLoaded();
 
     auto* env = juce::getEnv();
@@ -82,11 +82,20 @@ void AdMobManager::initialize (bool showOnFirstLoad)
    #endif
 }
 
-void AdMobManager::notifyScreenTransition (bool isAudioPlaying)
+void AdMobManager::notifyPlaybackStopped()
 {
-    // Screen transition ads disabled per user requirement:
-    // Only 1 launch interstitial ad is shown when opening the app.
-    juce::ignoreUnused (isAudioPlaying);
+   #if JUCE_ANDROID && ! MPS_PRO_VERSION
+    ensureAdMobHelperClassLoaded();
+    auto* env = juce::getEnv();
+    if (env == nullptr || g_adMobHelperClass == nullptr)
+        return;
+    auto activity = juce::getCurrentActivity();
+    auto mid = env->GetStaticMethodID (g_adMobHelperClass, "maybeShowInterstitial", "(Landroid/app/Activity;J)V");
+    if (mid != nullptr && activity.get() != nullptr)
+        env->CallStaticVoidMethod (g_adMobHelperClass, mid, activity.get(), static_cast<jlong> (kScreenSwitchCooldownMs));
+    if (env->ExceptionCheck())
+        env->ExceptionClear();
+   #endif
 }
 
 } // namespace mps

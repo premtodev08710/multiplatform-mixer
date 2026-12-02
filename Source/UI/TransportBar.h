@@ -56,6 +56,7 @@ private:
 
 public:
     std::function<void()> onQuickSave;
+    std::function<void()> onPlaybackStopped;
 };
 
 } // namespace mps

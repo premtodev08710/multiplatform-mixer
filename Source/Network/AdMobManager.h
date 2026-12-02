@@ -9,9 +9,8 @@ namespace mps
 /**
  * Manages Google AdMob Interstitial Ads on Android via JNI.
  *
- * - Displays an interstitial ad on app startup (once loaded).
- * - Displays an interstitial ad on screen navigation transitions when the
- *   cooldown timer (default: 3 minutes) has elapsed AND audio is not actively playing.
+ * Preloads after consent. Android Free may show one ad when the user stops
+ * playback, after at least three minutes of use. Never shows a launch ad.
  */
 class AdMobManager
 {
@@ -22,10 +21,10 @@ public:
     static constexpr const char* kAdMobAppId           = "ca-app-pub-7548699861335461~9574543547";
     static constexpr const char* kInterstitialAdUnitId = "ca-app-pub-7548699861335461/5536980202";
 
-    /** Show interstitial ad automatically when the app first launches. */
-    static constexpr bool kShowOnAppLaunch = true;
+    /** Kept false: initialization preloads without displaying an ad. */
+    static constexpr bool kShowOnAppLaunch = false;
 
-    /** Minimum cooldown interval (in minutes) between interstitial ads on screen switches. */
+    /** Minimum session duration before a user-initiated STOP can display an ad. */
     static constexpr int kScreenSwitchCooldownMinutes = 3;
     static constexpr juce::int64 kScreenSwitchCooldownMs =
         static_cast<juce::int64> (kScreenSwitchCooldownMinutes) * 60LL * 1000LL;
@@ -40,11 +39,11 @@ public:
     void initialize (bool showOnFirstLoad = kShowOnAppLaunch);
 
     /**
-     * Called when the user switches screens or performs a major navigation action.
-     * Will only trigger an interstitial if audio playback is stopped and the
-     * cooldown interval (kScreenSwitchCooldownMinutes) has elapsed.
+     * Called only after STOP has stopped previously active audio playback.
+     * Java enforces consent, foreground state, minimum session duration and
+     * the once-per-session limit. Preloading never invokes this method.
      */
-    void notifyScreenTransition (bool isAudioPlaying);
+    void notifyPlaybackStopped();
 
 private:
     bool initialized = false;

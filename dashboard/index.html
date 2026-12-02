@@ -1414,6 +1414,353 @@
       color: #fff;
       border-color: var(--text-muted);
     }
+
+    /* =========================================================================
+       Pro Member Gate, Google Auth & PromptPay Slip Upload Styles
+       ========================================================================= */
+    .nav-auth-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-auth-chip:hover {
+      background: rgba(245, 158, 11, 0.25);
+      color: #fff;
+    }
+    .nav-user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px 5px 6px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+      color: #fff;
+    }
+    .nav-user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: linear-gradient(135deg, #f59e0b, #ec4899);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .nav-user-name {
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .btn-nav-signout {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-nav-signout:hover {
+      background: rgba(244, 63, 94, 0.3);
+      color: #fff;
+    }
+
+    .pro-gate-card {
+      background: linear-gradient(145deg, rgba(24, 24, 48, 0.96) 0%, rgba(15, 23, 42, 0.98) 55%, rgba(28, 25, 23, 0.96) 100%);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7), 0 0 36px rgba(245, 158, 11, 0.14);
+      margin-top: 28px;
+    }
+    .pro-gate-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #f59e0b, #f97316, #ec4899, #00e5ff);
+    }
+    .pro-price-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .pro-gate-title {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .pro-gate-title span {
+      background: linear-gradient(120deg, #fde68a, #f59e0b, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .pro-steps-mini {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 20px 0 24px;
+    }
+    .pro-step-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .pro-step-item strong {
+      display: block;
+      color: #fff;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+    .btn-google-auth {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px 24px;
+      min-height: 54px;
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+      font-family: inherit;
+    }
+    .btn-google-auth:hover {
+      background: #f8fafc;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(255, 255, 255, 0.18);
+    }
+    .btn-email-auth {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 22px;
+      min-height: 54px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .btn-email-auth:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--cyan-bright);
+    }
+    .pro-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .pro-status-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin: 16px 0 22px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .pro-status-banner.pending {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+    }
+    .pro-status-banner.submitted {
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      color: #a5f3fc;
+    }
+    .pro-status-banner.rejected {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+    .pro-status-banner.approved {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.48);
+      color: #a7f3d0;
+    }
+    .pro-payment-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    .pro-qr-panel {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+    .pro-qr-img {
+      width: 100%;
+      max-width: 280px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      display: block;
+      margin: 0 auto 12px;
+    }
+    .pro-slip-panel {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .slip-dropzone {
+      border: 2px dashed rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      background: rgba(245, 158, 11, 0.05);
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 14px;
+    }
+    .slip-dropzone:hover {
+      background: rgba(245, 158, 11, 0.11);
+      border-color: #fbbf24;
+    }
+    .slip-preview-img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      margin-top: 10px;
+      object-fit: contain;
+    }
+    .card-platform.pro-card {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(160deg, rgba(30, 27, 45, 0.92), rgba(15, 23, 42, 0.95));
+    }
+    .card-platform.pro-card:hover {
+      border-color: #fbbf24;
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6), 0 0 22px rgba(245, 158, 11, 0.2);
+    }
+    .pro-download-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%) !important;
+      border-color: #fbbf24 !important;
+      color: #0b0e14 !important;
+      font-weight: 800 !important;
+    }
+    .pro-download-btn:hover {
+      filter: brightness(1.08);
+      color: #000 !important;
+    }
+    .pro-tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .auth-tab-btn {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .auth-tab-btn.active {
+      background: rgba(0, 229, 255, 0.16);
+      border-color: var(--cyan-bright);
+      color: #fff;
+    }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0;
+      color: var(--text-faint);
+      font-size: 13px;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+    .auth-error-box {
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    @media (max-width: 820px) {
+      .pro-steps-mini { grid-template-columns: 1fr; }
+      .pro-payment-grid { grid-template-columns: 1fr; }
+      .pro-gate-card { padding: 20px; }
+    }
   </style>
   <link rel="stylesheet" href="/easy-home.css">
   <script src="/download-links.js" defer></script>
@@ -1445,8 +1792,12 @@
 
       <nav class="nav-links" aria-label="เมนูหลัก">
         <a href="#downloads" class="nav-link-btn">ติดตั้งแอป</a>
+        <a href="#pro-downloads" class="nav-link-btn" style="border-color: rgba(245, 158, 11, 0.45); color: #fcd34d;">👑 รุ่น Pro</a>
         <a href="#tutorials" class="nav-link-btn">ดูวิธีใช้งาน</a>
         <a href="#multitracks" class="nav-link-btn">โหลดเพลงฝึก</a>
+        <div id="navAuthArea" style="display:inline-flex; align-items:center;">
+          <button type="button" class="nav-link-btn accent" onclick="openAuthModal('login')">🔐 สมัคร / เข้าสู่ระบบ</button>
+        </div>
       </nav>
     </header>
 
@@ -1684,56 +2035,98 @@
         </div>
       </div>
 
-      <details class="easy-details"><summary>ดูรายละเอียดรุ่น Pro และโปรโมชั่น</summary>
-      <!-- Pro Edition Launch & 14-Day Free Trial Announcement Box -->
-      <div class="card-pro-preview" style="background: linear-gradient(135deg, rgba(20, 24, 33, 0.95), rgba(16, 28, 48, 0.95)); border: 1.5px solid rgba(0, 229, 255, 0.4); box-shadow: 0 10px 30px rgba(0, 229, 255, 0.12);">
-        <div class="featured-inner">
-          <div class="featured-info">
-            <span class="pro-badge-upcoming" style="background: linear-gradient(135deg, #00e5ff, #00e676); color: #0a0e17; font-weight: 800;">🎉 โปรโมชั่นเปิดตัว • รับสิทธิ์ทดลองใช้ PRO 14 วันฟรี!</span>
-            <h3 style="font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 8px;">
-              🚀 ดาวน์โหลดวันนี้ ปลดล็อก Pro Edition 32 แทร็กเต็มฟรีทันที 14 วันแรก!
-            </h3>
-            <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 14px;">
-              เปิดโอกาสให้ทุกคนได้ทดลองใช้งานคอนโซลมิกซ์เสียงดิจิทัลเต็มรูปแบบ <strong>32 ช่องสัญญาณ, 8 Virtual FX Rack และฟังก์ชันบันทึกโปรเจกต์ (Save Project) ได้อิสระฟรี 14 วันแรก</strong> เมื่อดาวน์โหลดไปเปิดใช้งานครั้งแรก ระบบจะนับถอยหลังทดลองใช้งานให้อัตโนมัติทันทีโดยไม่ต้องกรอกรหัส!
-              <br><br>
-              เมื่อครบกำหนด 14 วัน ระบบจะปรับเป็น <strong>Free Edition (8 แทร็ก)</strong> ให้ใช้งานต่อได้ฟรีตลอดชีพ หรือสามารถสั่งซื้อ <strong>รหัสต่ออายุ Pro 1 ปี (Prepaid Serial Key)</strong> เพื่อปลดล็อก 32 แทร็กเต็ม และ<strong>ปิดโฆษณา Shopee ถาวร</strong> ได้ทันที
-            </p>
-            <div class="featured-badges-row" style="margin-bottom: 0;">
-              <span class="tech-pill" style="border-color: rgba(0, 229, 255, 0.5); color: #00e5ff; font-weight: 700;">🎁 Auto Trial: ฟรี 14 วันเต็ม</span>
-              <span class="tech-pill" style="border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7;">🟢 Free Edition: ใช้งานต่อฟรี 8 แทร็ก</span>
-              <span class="tech-pill" style="border-color: rgba(255, 215, 0, 0.5); color: #ffd700;">👑 Pro Annual: ปลดล็อก 365 วัน</span>
-              <span class="tech-pill" style="border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">🚫 ปิดโฆษณา Shopee ทันทีเมื่อเติม Pro</span>
-              <span class="tech-pill">🌐 ออฟไลน์ 100% ไม่ต้องล็อกอิน</span>
-            </div>
-          </div>
+      <!-- PRO EDITION MEMBER-ONLY DOWNLOAD GATE -->
+      <div id="pro-downloads" class="pro-gate-card">
+        <div class="pro-price-pill">👑 MIX PRACTICE STUDIO PRO • 299 บาท (จ่ายครั้งเดียว ใช้งานถาวร)</div>
+        <h3 class="pro-gate-title">
+          ดาวน์โหลดแอป <span>Mix Practice Studio Pro</span> (เฉพาะสมาชิกที่ได้รับอนุมัติ)
+        </h3>
+        <p style="color: var(--text-muted); margin-bottom: 14px;">
+          ปลดล็อกเต็มรูปแบบ <strong style="color:#fff;">32 แทร็ก, 8 Virtual FX Rack, ปิดโฆษณาถาวร</strong> รองรับครบทุกเครื่อง (Windows, macOS, Android, iOS) — <strong style="color:#fcd34d;">สงวนสิทธิ์เฉพาะสมาชิกที่ลงทะเบียนและแจ้งสลิปโอนเงินแล้วเท่านั้น</strong> (หากยังไม่สมัครสมาชิกจะไม่สามารถดาวน์โหลดตัว Pro ได้)
+        </p>
 
-          <div class="featured-actions">
-            <a
-              href="https://s.shopee.co.th/80DYoxalGQ"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-main-download"
-              style="background: linear-gradient(135deg, #e65100 0%, #ff9800 100%); color: #fff; font-weight: 700; margin-bottom: 8px; box-shadow: 0 4px 15px rgba(230, 81, 0, 0.4);"
-            >
-              <span>🛒 สั่งซื้อรหัสต่ออายุ Pro 1 ปี (Shopee)</span>
-              <span style="font-size: 18px;">↗</span>
-            </a>
-            <a
-              href="https://www.facebook.com/premsak.sed"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-main-download"
-              style="background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(255, 255, 255, 0.15); color: #e2e8f0; font-size: 13px;"
-            >
-              <span>💬 สั่งซื้อผ่าน Facebook ผู้พัฒนา</span>
-              <span style="font-size: 14px;">↗</span>
-            </a>
+        <div class="featured-badges-row" style="margin-bottom: 16px;">
+          <span class="tech-pill" style="border-color: rgba(245, 158, 11, 0.45); color: #fcd34d;">🎚️ 32 ช่องมิกซ์เต็มรูปแบบ</span>
+          <span class="tech-pill" style="border-color: rgba(0, 229, 255, 0.45); color: #7dd3fc;">🎛️ 8 Virtual FX Rack</span>
+          <span class="tech-pill" style="border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7;">🚫 ไม่มีโฆษณาถาวร</span>
+          <span class="tech-pill" style="border-color: rgba(168, 85, 247, 0.45); color: #d8b4fe;">💻 โหลดได้ทั้ง Win / Mac / Android / iOS</span>
+        </div>
+
+        <!-- Dynamic Member Gate Container: Download buttons are ONLY rendered here after verified approval -->
+        <div id="proMemberGateBox">
+          <div style="padding: 20px; text-align: center; color: var(--text-muted);">
+            ⏳ กำลังตรวจสอบสถานะสมาชิก...
           </div>
         </div>
       </div>
-
-      </details>
     </section>
+
+    <!-- Modal: Member Login / Register (Google + Email/Password) -->
+    <div id="authModal" class="stem-modal-overlay" style="display: none;">
+      <div class="stem-modal-card" style="max-width: 440px;">
+        <div class="stem-modal-header">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 24px;">👑</span>
+            <div>
+              <h3 id="authModalTitle" style="font-size: 18px; font-weight: 800; color: #fff;">เข้าสู่ระบบ / สมัครสมาชิก Pro</h3>
+              <p style="font-size: 12px; color: var(--text-muted);">สมัครด้วย Google หรืออีเมล เพื่อส่งสลิปและดาวน์โหลดตัว Pro</p>
+            </div>
+          </div>
+          <button type="button" class="btn-close-modal" onclick="closeAuthModal()">✕</button>
+        </div>
+
+        <div id="authErrorBox" class="auth-error-box"></div>
+
+        <button type="button" class="btn-google-auth" style="width: 100%;" id="btnGoogleModal" onclick="signInWithGoogleAccount()">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+            <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+            <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+            <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+          </svg>
+          <span>สมัครสมาชิก / เข้าสู่ระบบด้วย Google</span>
+        </button>
+
+        <div class="auth-divider">หรือใช้อีเมลและรหัสผ่าน</div>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab-btn active" id="tabBtnLogin" onclick="switchAuthMode('login')">เข้าสู่ระบบ</button>
+          <button type="button" class="auth-tab-btn" id="tabBtnRegister" onclick="switchAuthMode('register')">สมัครสมาชิกใหม่</button>
+        </div>
+
+        <form id="authEmailForm" onsubmit="return handleEmailAuthSubmit(event)">
+          <div class="form-group" id="authNameGroup" style="display: none;">
+            <label for="authDisplayName">ชื่อ-นามสกุล หรือชื่อเล่น *</label>
+            <input type="text" id="authDisplayName" placeholder="เช่น ครูเปรม, ต้น ซาวด์แมน" />
+          </div>
+
+          <div class="form-group">
+            <label for="authEmail">อีเมล (Email) *</label>
+            <input type="email" id="authEmail" placeholder="example@gmail.com" autocomplete="email" required />
+          </div>
+
+          <div class="form-group">
+            <label for="authPassword">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร) *</label>
+            <input type="password" id="authPassword" placeholder="••••••••" autocomplete="current-password" minlength="6" required />
+          </div>
+
+          <div class="form-group" id="authPasswordConfirmGroup" style="display: none;">
+            <label for="authPasswordConfirm">ยืนยันรหัสผ่าน *</label>
+            <input type="password" id="authPasswordConfirm" placeholder="••••••••" minlength="6" />
+          </div>
+
+          <button type="submit" class="btn-submit-stem" id="btnAuthSubmit" style="width: 100%; margin-top: 6px;">
+            <span>🔓 เข้าสู่ระบบ</span>
+          </button>
+
+          <div id="forgotPwdRow" style="text-align: right; margin-top: 10px;">
+            <button type="button" onclick="handleForgotPassword()" style="background:none; border:none; color: var(--cyan-bright); font-size: 13px; cursor: pointer; text-decoration: underline;">
+              ลืมรหัสผ่าน? ส่งลิงก์รีเซ็ตไปที่อีเมล
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- Section 2 & 3: Video Tutorials -->
     <section id="tutorials">
@@ -2067,6 +2460,7 @@
     import { 
       getFirestore, 
       doc, 
+      getDoc,
       setDoc, 
       increment, 
       onSnapshot, 
@@ -2076,6 +2470,19 @@
       query,
       limit
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      updateProfile,
+      sendPasswordResetEmail,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
     // Firebase Project Configuration
     const firebaseConfig = {
@@ -2090,6 +2497,9 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
 
     // UI Elements
     const liveTotalCount = document.getElementById('liveTotalCount');
@@ -2582,6 +2992,739 @@
 
     // Initial load of community stems (0 reads on reload within 5 min)
     loadCommunityStems();
+
+    // =========================================================================
+    // PRO EDITION MEMBER AUTH (GOOGLE + EMAIL), PROMPTPAY SLIP UPLOAD & GATE
+    // =========================================================================
+    const ADMIN_EMAILS = ['premtodev.08710@gmail.com'];
+    const authModal = document.getElementById('authModal');
+    const authErrorBox = document.getElementById('authErrorBox');
+    const navAuthArea = document.getElementById('navAuthArea');
+    const proMemberGateBox = document.getElementById('proMemberGateBox');
+
+    let currentUser = null;
+    let currentMemberData = null;
+    let currentAuthMode = 'login';
+    let memberUnsub = null;
+    let pendingSlipDataUrl = '';
+    let cachedProRelease = null;
+
+    function isAdminUser(user) {
+      return !!(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
+    }
+
+    function showAuthError(msg) {
+      if (!authErrorBox) return;
+      if (!msg) {
+        authErrorBox.style.display = 'none';
+        authErrorBox.textContent = '';
+        return;
+      }
+      authErrorBox.textContent = msg;
+      authErrorBox.style.display = 'block';
+    }
+
+    function mapFirebaseAuthError(err) {
+      const code = err?.code || '';
+      switch (code) {
+        case 'auth/popup-closed-by-user':
+        case 'auth/cancelled-popup-request':
+          return 'ปิดหน้าต่างล็อกอิน Google ก่อนเสร็จสิ้น กรุณากดลองใหม่อีกครั้ง';
+        case 'auth/popup-blocked':
+          return 'เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป กำลังเปลี่ยนไปเข้าสู่ระบบแบบเต็มหน้า...';
+        case 'auth/email-already-in-use':
+          return 'อีเมลนี้ถูกสมัครสมาชิกไว้แล้ว กรุณาสลับไปแถบ "เข้าสู่ระบบ"';
+        case 'auth/invalid-email':
+          return 'รูปแบบอีเมลไม่ถูกต้อง';
+        case 'auth/weak-password':
+          return 'รหัสผ่านสั้นเกินไป กรุณาตั้งอย่างน้อย 6 ตัวอักษร';
+        case 'auth/user-not-found':
+        case 'auth/wrong-password':
+        case 'auth/invalid-credential':
+          return 'อีเมลหรือรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
+        case 'auth/operation-not-allowed':
+          return 'ระบบเข้าสู่ระบบวิธีนี้ยังไม่ได้เปิดใช้งานใน Firebase Console (กรุณาแจ้งแอดมินเปิด Sign-in Provider)';
+        case 'auth/unauthorized-domain':
+          return 'โดเมนนี้ยังไม่ได้อนุญาตใน Firebase Auth Authorized Domains';
+        default:
+          return err?.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ กรุณาลองใหม่อีกครั้ง';
+      }
+    }
+
+    window.openAuthModal = function(mode = 'login') {
+      switchAuthMode(mode);
+      showAuthError('');
+      if (authModal) {
+        authModal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+      }
+    };
+
+    window.closeAuthModal = function() {
+      if (authModal) {
+        authModal.style.display = 'none';
+        document.body.style.overflow = '';
+      }
+    };
+
+    if (authModal) {
+      authModal.addEventListener('click', (e) => {
+        if (e.target === authModal) window.closeAuthModal();
+      });
+    }
+
+    window.switchAuthMode = function(mode) {
+      currentAuthMode = mode === 'register' ? 'register' : 'login';
+      const isReg = currentAuthMode === 'register';
+      document.getElementById('tabBtnLogin')?.classList.toggle('active', !isReg);
+      document.getElementById('tabBtnRegister')?.classList.toggle('active', isReg);
+      const nameGroup = document.getElementById('authNameGroup');
+      const confirmGroup = document.getElementById('authPasswordConfirmGroup');
+      const forgotRow = document.getElementById('forgotPwdRow');
+      const submitBtn = document.getElementById('btnAuthSubmit');
+      const nameInput = document.getElementById('authDisplayName');
+      const confirmInput = document.getElementById('authPasswordConfirm');
+
+      if (nameGroup) nameGroup.style.display = isReg ? 'block' : 'none';
+      if (confirmGroup) confirmGroup.style.display = isReg ? 'block' : 'none';
+      if (forgotRow) forgotRow.style.display = isReg ? 'none' : 'block';
+      if (nameInput) nameInput.required = isReg;
+      if (confirmInput) confirmInput.required = isReg;
+      if (submitBtn) submitBtn.innerHTML = isReg ? '<span>✨ สมัครสมาชิกด้วยอีเมล</span>' : '<span>🔓 เข้าสู่ระบบ</span>';
+      showAuthError('');
+    };
+
+    window.signInWithGoogleAccount = async function() {
+      showAuthError('');
+      try {
+        await signInWithPopup(auth, googleProvider);
+        window.closeAuthModal();
+        window.showToast('เข้าสู่ระบบด้วย Google เรียบร้อยแล้ว!', '✅');
+      } catch (err) {
+        console.error('Google sign-in error:', err);
+        if (err?.code === 'auth/popup-blocked') {
+          showAuthError(mapFirebaseAuthError(err));
+          try {
+            await signInWithRedirect(auth, googleProvider);
+          } catch (redirErr) {
+            showAuthError(mapFirebaseAuthError(redirErr));
+          }
+          return;
+        }
+        const friendly = mapFirebaseAuthError(err);
+        showAuthError(friendly);
+        window.showToast(friendly, '⚠️');
+      }
+    };
+
+    window.handleEmailAuthSubmit = async function(e) {
+      if (e) e.preventDefault();
+      showAuthError('');
+      const email = (document.getElementById('authEmail')?.value || '').trim();
+      const password = document.getElementById('authPassword')?.value || '';
+      const displayName = (document.getElementById('authDisplayName')?.value || '').trim();
+      const confirmPwd = document.getElementById('authPasswordConfirm')?.value || '';
+      const submitBtn = document.getElementById('btnAuthSubmit');
+
+      if (!email || !password) {
+        showAuthError('กรุณากรอกอีเมลและรหัสผ่านให้ครบถ้วน');
+        return false;
+      }
+
+      if (currentAuthMode === 'register') {
+        if (!displayName) {
+          showAuthError('กรุณากรอกชื่อ-นามสกุล หรือชื่อเล่น');
+          return false;
+        }
+        if (password !== confirmPwd) {
+          showAuthError('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน');
+          return false;
+        }
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        if (currentAuthMode === 'register') {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(cred.user, { displayName });
+          await ensureMemberDocument(cred.user, displayName);
+          window.closeAuthModal();
+          window.showToast('สมัครสมาชิกสำเร็จ! สแกน QR และส่งสลิปเพื่อขออนุมัติ Pro ได้เลยครับ', '🎉');
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+          window.closeAuthModal();
+          window.showToast('เข้าสู่ระบบเรียบร้อยแล้ว!', '✅');
+        }
+      } catch (err) {
+        console.error('Email auth error:', err);
+        showAuthError(mapFirebaseAuthError(err));
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+      return false;
+    };
+
+    window.handleForgotPassword = async function() {
+      const email = (document.getElementById('authEmail')?.value || '').trim();
+      if (!email) {
+        showAuthError('กรุณากรอกอีเมลของคุณในช่องด้านบนก่อน แล้วกดปุ่มลืมรหัสผ่านอีกครั้ง');
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        window.showToast(`ส่งลิงก์รีเซ็ตรหัสผ่านไปที่ ${email} แล้ว`, '✉️');
+        showAuthError('');
+      } catch (err) {
+        showAuthError(mapFirebaseAuthError(err));
+      }
+    };
+
+    window.signOutMember = async function() {
+      try {
+        await signOut(auth);
+        cachedProRelease = null;
+        pendingSlipDataUrl = '';
+        window.showToast('ออกจากระบบเรียบร้อยแล้ว', '👋');
+      } catch (err) {
+        console.error('Sign-out error:', err);
+      }
+    };
+
+    async function ensureMemberDocument(user, fallbackName = '') {
+      if (!user) return;
+      const memberRef = doc(db, 'members', user.uid);
+      const nowIso = new Date().toISOString();
+      const providerId = user.providerData?.[0]?.providerId === 'google.com' ? 'google' : 'password';
+      const nameToSave = fallbackName || user.displayName || (user.email ? user.email.split('@')[0] : 'สมาชิก');
+
+      try {
+        const snap = await getDoc(memberRef);
+        if (!snap.exists()) {
+          await setDoc(memberRef, {
+            uid: user.uid,
+            email: user.email || '',
+            displayName: nameToSave,
+            photoURL: user.photoURL || '',
+            provider: providerId,
+            proApproved: false,
+            status: 'pending',
+            createdAt: nowIso,
+            lastLoginAt: nowIso
+          });
+        } else {
+          await setDoc(memberRef, {
+            email: user.email || snap.data().email || '',
+            displayName: user.displayName || snap.data().displayName || nameToSave,
+            photoURL: user.photoURL || snap.data().photoURL || '',
+            lastLoginAt: nowIso
+          }, { merge: true });
+        }
+      } catch (err) {
+        console.warn('ensureMemberDocument notice:', err);
+      }
+    }
+
+    function renderNavbarAuth(user, memberData) {
+      if (!navAuthArea) return;
+      if (!user) {
+        navAuthArea.innerHTML = `
+          <button type="button" class="nav-link-btn accent" onclick="openAuthModal('login')">🔐 สมัคร / เข้าสู่ระบบ</button>
+        `;
+        return;
+      }
+
+      const nameSafe = escapeHtml(memberData?.displayName || user.displayName || user.email || 'สมาชิก');
+      const initial = (nameSafe.charAt(0) || 'M').toUpperCase();
+      const approved = isAdminUser(user) || memberData?.proApproved === true;
+      const statusPill = approved
+        ? `<span style="background:rgba(16,185,129,0.22); color:#6ee7b7; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800;">👑 Pro</span>`
+        : (memberData?.status === 'slip_submitted'
+            ? `<span style="background:rgba(0,229,255,0.18); color:#7dd3fc; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">⏳ รออนุมัติ</span>`
+            : `<span style="background:rgba(245,158,11,0.18); color:#fcd34d; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">🔒 ยังไม่ Pro</span>`);
+
+      const avatarHtml = user.photoURL
+        ? `<img src="${escapeHtml(user.photoURL)}" alt="" class="nav-user-avatar" referrerpolicy="no-referrer" />`
+        : `<span class="nav-user-avatar">${initial}</span>`;
+
+      navAuthArea.innerHTML = `
+        <div class="nav-user-pill">
+          ${avatarHtml}
+          <span class="nav-user-name">${nameSafe}</span>
+          ${statusPill}
+          <button type="button" class="btn-nav-signout" onclick="signOutMember()">ออก</button>
+        </div>
+      `;
+    }
+
+    // Compress slip image client-side (< 180 KB JPEG) so it fits cleanly in Firestore on Spark free plan
+    function compressImageToDataUrl(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพได้'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('ไฟล์รูปภาพไม่ถูกต้อง กรุณาเลือกไฟล์ JPG หรือ PNG'));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            let dataUrl = canvas.toDataURL('image/jpeg', quality);
+            if (dataUrl.length > 600000) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.52);
+            }
+            resolve(dataUrl);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleSlipFileChange = async function(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        window.showToast('กรุณาเลือกไฟล์รูปภาพสลิป (.jpg, .png, .webp)', '⚠️');
+        return;
+      }
+      const statusEl = document.getElementById('slipCompressStatus');
+      const previewEl = document.getElementById('slipPreviewImg');
+      if (statusEl) statusEl.textContent = '⏳ กำลังย่อขนาดรูปสลิปเพื่ออัพโหลด...';
+      try {
+        pendingSlipDataUrl = await compressImageToDataUrl(file);
+        const kb = Math.round((pendingSlipDataUrl.length * 3) / 4 / 1024);
+        if (previewEl) {
+          previewEl.src = pendingSlipDataUrl;
+          previewEl.style.display = 'inline-block';
+        }
+        if (statusEl) statusEl.textContent = `✅ พร้อมอัพโหลดสลิปแล้ว (${kb} KB) — กดปุ่มส่งสลิปด้านล่าง`;
+      } catch (err) {
+        pendingSlipDataUrl = '';
+        if (statusEl) statusEl.textContent = '❌ ' + err.message;
+        window.showToast(err.message, '❌');
+      }
+    };
+
+    window.submitPaymentSlip = async function(e) {
+      if (e) e.preventDefault();
+      if (!currentUser) {
+        window.openAuthModal('login');
+        return false;
+      }
+      const existingSlip = currentMemberData?.slipImage || '';
+      const slipToSave = pendingSlipDataUrl || existingSlip;
+      if (!slipToSave) {
+        window.showToast('กรุณาแนบรูปสลิปการโอนเงิน 299 บาทก่อนส่งครับ', '⚠️');
+        return false;
+      }
+
+      const contact = (document.getElementById('slipContactInput')?.value || '').trim();
+      const note = (document.getElementById('slipNoteInput')?.value || '').trim();
+      const btn = document.getElementById('btnSubmitSlip');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳ กำลังอัพโหลดสลิป...</span>';
+      }
+
+      try {
+        await setDoc(doc(db, 'members', currentUser.uid), {
+          slipImage: slipToSave,
+          slipContact: contact,
+          slipNote: note,
+          slipAmount: 299,
+          slipSubmittedAt: new Date().toISOString(),
+          status: 'slip_submitted',
+          rejectReason: ''
+        }, { merge: true });
+
+        pendingSlipDataUrl = '';
+        window.showToast('ส่งสลิปเรียบร้อยแล้ว! รอแอดมินตรวจสอบและอนุมัติ ปุ่มโหลดตัว Pro จะปลดล็อกให้อัตโนมัติครับ', '🎉');
+      } catch (err) {
+        console.error('Slip upload error:', err);
+        window.showToast('ไม่สามารถส่งสลิปได้: ' + err.message, '❌');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<span>📤 ส่งสลิปแจ้งโอนเงินเพื่อขออนุมัติ Pro</span>';
+        }
+      }
+      return false;
+    };
+
+    window.trackProDownload = async function(platform, fileName, url) {
+      recordDownload(`pro_${platform}`, fileName, url);
+      if (!currentUser) return;
+      try {
+        await addDoc(collection(db, 'pro_download_events'), {
+          uid: currentUser.uid,
+          email: currentUser.email || '',
+          displayName: currentMemberData?.displayName || currentUser.displayName || '',
+          platform,
+          fileName,
+          targetUrl: url,
+          timestamp: new Date().toISOString()
+        });
+      } catch (err) {
+        console.warn('pro_download_events log notice:', err);
+      }
+    };
+
+    async function loadProReleaseLinks() {
+      if (cachedProRelease) return cachedProRelease;
+      const snap = await getDoc(doc(db, 'pro_releases', 'current'));
+      if (snap.exists()) {
+        cachedProRelease = snap.data();
+        return cachedProRelease;
+      }
+      return null;
+    }
+
+    function renderProPlatformCard(opts) {
+      const { icon, badge, name, desc, primaryUrl, primaryLabel, primaryFile, primarySize, secondaryUrl, secondaryLabel, secondaryFile, platformKey, extraHtml } = opts;
+      const ready = Boolean(primaryUrl);
+      const primaryHtml = ready
+        ? `<a href="${escapeHtml(primaryUrl)}" class="platform-btn pro-download-btn" onclick="trackProDownload('${platformKey}', '${escapeHtml(primaryFile)}', '${escapeHtml(primaryUrl)}')">
+             <span>${primaryLabel}</span>
+             <span class="file-size-tag" style="background:rgba(0,0,0,0.22); color:#0b0e14;">${primarySize || 'PRO'}</span>
+           </a>`
+        : `<div style="padding:12px; border-radius:8px; background:rgba(255,255,255,0.05); border:1px dashed rgba(245,158,11,0.35); color:#fde68a; font-size:13px; text-align:center;">
+             ⏳ กำลังสร้างไฟล์ ${badge} บน GitHub Actions... (รีเฟรชอีกครั้งในไม่กี่นาที)
+           </div>`;
+
+      const secondaryHtml = (ready && secondaryUrl)
+        ? `<a href="${escapeHtml(secondaryUrl)}" class="platform-sub-link" onclick="trackProDownload('${platformKey}', '${escapeHtml(secondaryFile)}', '${escapeHtml(secondaryUrl)}')">
+             ${secondaryLabel}
+           </a>`
+        : '';
+
+      return `
+        <div class="card-platform pro-card">
+          <div>
+            <div class="platform-top">
+              <div class="platform-icon">${icon}</div>
+              <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap; justify-content:flex-end;">
+                <span class="platform-badge-os">${badge}</span>
+                <span class="pro-tier-badge">👑 PRO</span>
+              </div>
+            </div>
+            <h4 class="platform-name">${name}</h4>
+            <p class="platform-meta">${desc}</p>
+          </div>
+          <div class="platform-btn-group">
+            ${primaryHtml}
+            ${secondaryHtml}
+            ${extraHtml || ''}
+          </div>
+        </div>
+      `;
+    }
+
+    async function renderProMemberGate(user, memberData) {
+      if (!proMemberGateBox) return;
+
+      // STATE 1: Not signed in -> ZERO Pro download buttons!
+      if (!user) {
+        proMemberGateBox.innerHTML = `
+          <div class="pro-steps-mini">
+            <div class="pro-step-item">
+              <strong>1. สมัครสมาชิก (ฟรี)</strong>
+              กดสมัครด้วยบัญชี Google ได้ในคลิกเดียว หรือใช้อีเมล/รหัสผ่าน
+            </div>
+            <div class="pro-step-item">
+              <strong>2. สแกน QR โอน 299 บาท & อัพสลิป</strong>
+              สแกน PromptPay 299 บาท แล้วอัพโหลดรูปสลิปในหน้าเว็บนี้ได้เลย
+            </div>
+            <div class="pro-step-item">
+              <strong>3. แอดมินอนุมัติ → ปุ่มโหลดปรากฏทันที</strong>
+              เมื่อแอดมินตรวจสอบสลิปแล้ว ปุ่มดาวน์โหลดตัว Pro จะปลดล็อกให้ครบทุกแพลตฟอร์ม
+            </div>
+          </div>
+
+          <div style="padding: 18px 20px; border-radius: 14px; background: rgba(0, 0, 0, 0.28); border: 1px dashed rgba(245, 158, 11, 0.45);">
+            <div style="font-size: 16px; font-weight: 800; color: #fde68a; margin-bottom: 6px;">
+              🔒 ปุ่มดาวน์โหลดตัว Pro ถูกล็อกไว้เฉพาะสมาชิกเท่านั้น
+            </div>
+            <div style="font-size: 14px; color: var(--text-muted);">
+              กรุณาสมัครสมาชิกหรือเข้าสู่ระบบก่อน เพื่อรับ QR ชำระเงิน ส่งสลิป และปลดล็อกปุ่มดาวน์โหลดตัว Pro
+            </div>
+            <div class="pro-cta-row">
+              <button type="button" class="btn-google-auth" onclick="signInWithGoogleAccount()">
+                <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                  <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+                  <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+                  <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+                  <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+                </svg>
+                <span>สมัครสมาชิก / เข้าสู่ระบบด้วย Google</span>
+              </button>
+              <button type="button" class="btn-email-auth" onclick="openAuthModal('register')">
+                <span>✉️ สมัครด้วยอีเมล / รหัสผ่าน</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const approved = isAdminUser(user) || memberData?.proApproved === true;
+
+      // STATE 3: Approved Pro Member -> Fetch gated links from Firestore & render Pro Download Cards!
+      if (approved) {
+        proMemberGateBox.innerHTML = `
+          <div class="pro-status-banner approved">
+            <div>
+              ✅ <strong>บัญชีของคุณได้รับสิทธิ์สมาชิก Pro เรียบร้อยแล้ว!</strong>
+              <span style="display:block; font-size:13px; opacity:0.9;">
+                สมาชิก: ${escapeHtml(memberData?.displayName || user.displayName || '')} (${escapeHtml(user.email || '')})
+                ${isAdminUser(user) ? ' • [สิทธิ์ผู้ดูแลระบบ]' : ''}
+              </span>
+            </div>
+            <span class="pro-tier-badge" style="font-size:13px; padding:5px 12px;">👑 UNLOCKED PRO</span>
+          </div>
+          <div style="text-align:center; padding:18px; color:var(--text-muted);">⏳ กำลังโหลดลิงก์ดาวน์โหลดตัว Pro ล่าสุด...</div>
+        `;
+
+        try {
+          const release = await loadProReleaseLinks();
+          if (!release) {
+            proMemberGateBox.innerHTML += `
+              <div class="pro-status-banner pending">
+                ⚠️ ยังไม่พบข้อมูลลิงก์ไฟล์ Pro ในระบบ กรุณาแจ้งแอดมิน
+              </div>
+            `;
+            return;
+          }
+
+          const cardsHtml = [
+            renderProPlatformCard({
+              icon: '🪟',
+              badge: 'Windows 64-bit',
+              name: 'Windows PC (Pro)',
+              desc: 'Mix Practice Studio Pro 32 แทร็กเต็ม + 8 FX ไม่มีโฆษณา',
+              primaryUrl: release.windowsZipUrl,
+              primaryLabel: 'ดาวน์โหลดตัว Pro .zip',
+              primaryFile: 'MixPracticeStudioPro-Windows-x64.zip',
+              primarySize: release.windowsZipSize || 'ZIP',
+              secondaryUrl: release.windowsExeUrl,
+              secondaryLabel: 'หรือดาวน์โหลดไฟล์ตรง .exe (Pro) ↓',
+              secondaryFile: 'MixPracticeStudioPro.exe',
+              platformKey: 'windows'
+            }),
+            renderProPlatformCard({
+              icon: '🍏',
+              badge: 'macOS',
+              name: 'Apple Mac (Pro)',
+              desc: 'Mix Practice Studio Pro รองรับ Apple Silicon (M1–M4) & Intel',
+              primaryUrl: release.macosZipUrl,
+              primaryLabel: 'ดาวน์โหลดตัว Pro .zip',
+              primaryFile: 'MixPracticeStudioPro-macOS.zip',
+              primarySize: release.macosZipSize || '4.4 MB',
+              secondaryUrl: release.macosPkgUrl,
+              secondaryLabel: 'หรือดาวน์โหลดตัวติดตั้ง .pkg (Pro) ↓',
+              secondaryFile: 'MixPracticeStudioPro.pkg',
+              platformKey: 'macos',
+              extraHtml: `
+                <div style="margin-top:8px; font-size:12px; color:#a1a1aa; line-height:1.45; background:rgba(255,255,255,0.04); padding:8px 10px; border-radius:8px; border:1px solid rgba(255,255,255,0.08);">
+                  💡 หาก Mac แจ้งเตือน Gatekeeper เปิด Terminal แล้วรัน:
+                  <code style="color:#fcd34d; user-select:all; background:#18181b; padding:2px 6px; border-radius:4px; display:block; margin-top:4px; word-break:break-all;">xattr -cr /Applications/"Mix Practice Studio Pro.app"</code>
+                </div>`
+            }),
+            renderProPlatformCard({
+              icon: '🤖',
+              badge: 'Android APK',
+              name: 'Android มือถือ/แท็บเล็ต (Pro)',
+              desc: 'Mix Practice Studio Pro เวอร์ชันเต็ม 32 แทร็ก ไม่มีโฆษณาคั่น',
+              primaryUrl: release.androidApkUrl,
+              primaryLabel: 'ดาวน์โหลดตัว Pro .apk',
+              primaryFile: 'MixPracticeStudioPro.apk',
+              primarySize: release.androidApkSize || 'APK',
+              secondaryUrl: release.androidZipUrl,
+              secondaryLabel: 'หรือดาวน์โหลดเป็นไฟล์ .zip (Pro) ↓',
+              secondaryFile: 'MixPracticeStudioPro-Android-APK.zip',
+              platformKey: 'android'
+            }),
+            renderProPlatformCard({
+              icon: '📱',
+              badge: 'iOS (IPA)',
+              name: 'iPhone / iPad (Pro)',
+              desc: 'Mix Practice Studio Pro ไฟล์ .ipa (ลงผ่าน Sideloadly)',
+              primaryUrl: release.iosIpaUrl,
+              primaryLabel: 'ดาวน์โหลดตัว Pro .ipa',
+              primaryFile: 'MixPracticeStudioPro.ipa',
+              primarySize: release.iosIpaSize || 'IPA',
+              secondaryUrl: release.iosZipUrl,
+              secondaryLabel: 'หรือดาวน์โหลดเป็นไฟล์ .zip (Pro) ↓',
+              secondaryFile: 'MixPracticeStudioPro-iOS-IPA.zip',
+              platformKey: 'ios'
+            })
+          ].join('');
+
+          proMemberGateBox.innerHTML = `
+            <div class="pro-status-banner approved">
+              <div>
+                ✅ <strong>บัญชีของคุณได้รับสิทธิ์สมาชิก Pro เรียบร้อยแล้ว!</strong>
+                <span style="display:block; font-size:13px; opacity:0.9;">
+                  สมาชิก: ${escapeHtml(memberData?.displayName || user.displayName || '')} (${escapeHtml(user.email || '')})
+                  • เวอร์ชัน ${escapeHtml(release.version || 'v1.0.4')}
+                </span>
+              </div>
+              <span class="pro-tier-badge" style="font-size:13px; padding:5px 12px;">👑 UNLOCKED PRO</span>
+            </div>
+            <div class="grid-4">${cardsHtml}</div>
+          `;
+        } catch (err) {
+          console.error('Failed loading pro_releases:', err);
+          proMemberGateBox.innerHTML += `
+            <div class="pro-status-banner rejected">
+              ❌ ไม่สามารถโหลดลิงก์ดาวน์โหลด Pro ได้ในขณะนี้ (${escapeHtml(err.message)})
+            </div>
+          `;
+        }
+        return;
+      }
+
+      // STATE 2: Signed in, NOT YET approved -> Show PromptPay QR 299 THB + Slip Upload Form (NO download buttons!)
+      const status = memberData?.status || 'pending';
+      let bannerClass = 'pending';
+      let bannerText = '🔒 บัญชีของคุณยังไม่ได้รับอนุมัติสิทธิ์ Pro — กรุณาสแกน QR โอนเงิน 299 บาท แล้วอัพโหลดสลิปด้านล่าง';
+      if (status === 'slip_submitted') {
+        bannerClass = 'submitted';
+        bannerText = '⏳ ได้รับสลิปของคุณแล้ว! แอดมินกำลังตรวจสอบและอนุมัติสิทธิ์ (เมื่ออนุมัติ ปุ่มดาวน์โหลดตัว Pro จะแสดงขึ้นในหน้านี้ทันทีโดยอัตโนมัติ)';
+      } else if (status === 'rejected') {
+        bannerClass = 'rejected';
+        bannerText = `❌ สลิปรอบก่อนไม่ผ่านการตรวจสอบ${memberData?.rejectReason ? ` (เหตุผล: ${escapeHtml(memberData.rejectReason)})` : ''} — กรุณาตรวจสอบและอัพโหลดสลิปใหม่อีกครั้ง`;
+      }
+
+      const existingSlipHtml = memberData?.slipImage
+        ? `
+          <div style="margin-top: 14px; padding: 12px; border-radius: 10px; background: rgba(0, 229, 255, 0.06); border: 1px solid rgba(0, 229, 255, 0.25); text-align: center;">
+            <div style="font-size: 13px; font-weight: 700; color: #7dd3fc; margin-bottom: 6px;">
+              🧾 สลิปล่าสุดที่คุณส่งไว้ (${memberData.slipSubmittedAt ? formatCommunityTime(memberData.slipSubmittedAt) : 'บันทึกแล้ว'})
+            </div>
+            <img src="${memberData.slipImage}" alt="สลิปโอนเงิน" class="slip-preview-img" style="max-height: 200px;" />
+          </div>
+        `
+        : '';
+
+      proMemberGateBox.innerHTML = `
+        <div class="pro-status-banner ${bannerClass}">
+          <div>
+            <div>${bannerText}</div>
+            <div style="font-size: 13px; opacity: 0.85; margin-top: 4px;">
+              เข้าสู่ระบบด้วย: <strong>${escapeHtml(memberData?.displayName || user.displayName || '')}</strong> (${escapeHtml(user.email || '')})
+            </div>
+          </div>
+        </div>
+
+        <div class="pro-payment-grid">
+          <!-- Left: PromptPay QR 299 THB -->
+          <div class="pro-qr-panel">
+            <div style="font-size: 14px; font-weight: 800; color: #fcd34d; margin-bottom: 10px;">
+              📱 ขั้นตอนที่ 1: สแกน QR โอนเงิน 299 บาท
+            </div>
+            <img src="assets/pro-qr-299.jpg" alt="QR PromptPay 299 บาท นายเปรมศักดิ์ ศรีลรินทร์" class="pro-qr-img" />
+            <div style="font-size: 14px; color: #fff; font-weight: 700;">นาย เปรมศักดิ์ ศรีลรินทร์</div>
+            <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+              MAKE by KBank (PromptPay) • <strong style="color:#6ee7b7;">จำนวน 299.00 บาท</strong>
+            </div>
+            <a href="assets/pro-qr-299.jpg" download="MixPracticeStudio-Pro-QR-299.jpg" class="platform-btn" style="justify-content: center; gap: 8px; font-size: 14px !important; min-height: 44px; padding: 10px 14px;">
+              <span>💾 บันทึกรูป QR ไว้สแกน</span>
+            </a>
+          </div>
+
+          <!-- Right: Slip Upload Form -->
+          <div class="pro-slip-panel">
+            <div style="font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 6px;">
+              🧾 ขั้นตอนที่ 2: อัพโหลดสลิปแจ้งโอนเงิน
+            </div>
+            <p style="font-size: 14px !important; color: var(--text-muted); margin-bottom: 14px;">
+              หลังโอนเงิน 299 บาทเรียบร้อย เลือกรูปสลิปจากเครื่องของคุณแล้วกดส่ง แอดมินจะตรวจสอบและกดอนุมัติสิทธิ์ดาวน์โหลดตัว Pro ให้ครับ
+            </p>
+
+            <form onsubmit="return submitPaymentSlip(event)">
+              <label class="slip-dropzone" for="slipFileInput" style="display: block;">
+                <input type="file" id="slipFileInput" accept="image/*" style="display: none;" onchange="handleSlipFileChange(this)" />
+                <div style="font-size: 28px; margin-bottom: 6px;">📤</div>
+                <div style="font-size: 15px; font-weight: 700; color: #fde68a;">คลิกเพื่อเลือกรูปสลิปโอนเงิน (JPG / PNG)</div>
+                <div id="slipCompressStatus" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
+                  รองรับรูปจากมือถือและคอมพิวเตอร์ ระบบย่อขนาดให้อัตโนมัติ
+                </div>
+                <img id="slipPreviewImg" class="slip-preview-img" style="display: none;" alt="ตัวอย่างสลิป" />
+              </label>
+
+              <div class="form-group">
+                <label for="slipContactInput">ชื่อ Facebook / เบอร์โทร / Line (เผื่อแอดมินติดต่อกลับ)</label>
+                <input type="text" id="slipContactInput" placeholder="เช่น FB: สมชาย ซาวด์ / 08x-xxx-xxxx" value="${escapeHtml(memberData?.slipContact || '')}" />
+              </div>
+
+              <div class="form-group">
+                <label for="slipNoteInput">หมายเหตุ / เวลาที่โอน (ถ้ามี)</label>
+                <input type="text" id="slipNoteInput" placeholder="เช่น โอนเวลา 22:15 น. ยอด 299 บาท" value="${escapeHtml(memberData?.slipNote || '')}" />
+              </div>
+
+              <button type="submit" id="btnSubmitSlip" class="btn-submit-stem pro-download-btn" style="width: 100%; border: none;">
+                <span>${status === 'slip_submitted' ? '🔄 อัพเดต / ส่งสลิปใหม่' : '📤 ส่งสลิปแจ้งโอนเงินเพื่อขออนุมัติ Pro'}</span>
+              </button>
+            </form>
+
+            ${existingSlipHtml}
+
+            <div style="margin-top: 14px; font-size: 13px; color: var(--text-muted); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+              <span>💬 ต้องการให้แอดมินตรวจสอบด่วน?</span>
+              <a href="https://www.facebook.com/premsak.sed" target="_blank" rel="noopener noreferrer" style="color: var(--cyan-bright); font-weight: 700; text-decoration: underline;">
+                ทักแชท Facebook ผู้พัฒนา ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Handle redirect result (if signInWithRedirect was triggered on mobile/popup-blocked browser)
+    getRedirectResult(auth).catch((err) => {
+      if (err) console.warn('Redirect sign-in notice:', err);
+    });
+
+    // Real-time Auth + Firestore Member Approval Listener
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (memberUnsub) {
+        memberUnsub();
+        memberUnsub = null;
+      }
+
+      if (!user) {
+        currentMemberData = null;
+        cachedProRelease = null;
+        renderNavbarAuth(null, null);
+        renderProMemberGate(null, null);
+        return;
+      }
+
+      renderNavbarAuth(user, currentMemberData);
+      await ensureMemberDocument(user);
+
+      // Subscribe in real-time to member's approval status
+      memberUnsub = onSnapshot(doc(db, 'members', user.uid), (snap) => {
+        currentMemberData = snap.exists() ? snap.data() : null;
+        renderNavbarAuth(user, currentMemberData);
+        renderProMemberGate(user, currentMemberData);
+      }, (err) => {
+        console.warn('Member status listener error:', err);
+        renderNavbarAuth(user, null);
+        renderProMemberGate(user, null);
+      });
+    });
   </script>
 </body>
 </html>

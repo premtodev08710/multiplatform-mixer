@@ -93,6 +93,10 @@ MainComponent::MainComponent()
     transportBar.onQuickSave = [this] {
         saveCurrentSession (true);
     };
+    transportBar.onPlaybackStopped = [this] {
+        if (! AppEdition::isPro())
+            adMob.notifyPlaybackStopped();
+    };
     addAndMakeVisible (transportBar);
 
     showScreen (NavHome);
@@ -199,6 +203,11 @@ static juce::File getTermsAcceptedMarkerFile()
 
 void MainComponent::checkAndShowTermsOfService()
 {
+#if JUCE_ANDROID
+    if (! AppEdition::isPro())
+        adMob.initialize();
+    return;
+#endif
     if (! AppEdition::hasShopeeAds())
         return;
 

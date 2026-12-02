@@ -98,5 +98,10 @@
       "**/node_modules/**",
       "downloads/**"
     ]
+  },
+  "functions": {
+    "source": "functions",
+    "codebase": "default",
+    "runtime": "nodejs20"
   }
 }

@@ -2,18 +2,6 @@
 #include "SetupScreen.h"
 #include "../Core/AppEdition.h"
 
-#if JUCE_ANDROID
-extern "C" JNIEXPORT void JNICALL
-Java_com_mixpractice_studio_PlayBillingHelper_nativeOnProUnlocked (JNIEnv* env, jclass clazz, jboolean isLifetime, jstring token)
-{
-    juce::ignoreUnused (env, clazz, token);
-    if (isLifetime)
-    {
-        mps::AppEdition::activateLifetimePro ("GOOGLE_PLAY_INAPP");
-    }
-}
-#endif
-
 namespace mps
 {
 
@@ -23,7 +11,7 @@ SetupScreen::SetupScreen (AudioEngine& eng, X32OscClient& osc)
     // --- Section 1: Audio Device Setup ---
     titleLabel.setFont (juce::FontOptions (15.0f, juce::Font::bold));
     titleLabel.setColour (juce::Label::textColourId, ConsoleLookAndFeel::textPrimary);
-    titleLabel.setText ("Audio Hardware & Output Device Setup", juce::dontSendNotification);
+    titleLabel.setText (juce::String::fromUTF8 ("ตั้งค่าอุปกรณ์เสียงและเอาต์พุต"), juce::dontSendNotification);
     addAndMakeVisible (titleLabel);
 
     deviceSelector = std::make_unique<juce::AudioDeviceSelectorComponent> (
@@ -52,7 +40,7 @@ SetupScreen::SetupScreen (AudioEngine& eng, X32OscClient& osc)
 
     sampleRateLabel.setFont (juce::FontOptions (12.0f, juce::Font::bold));
     sampleRateLabel.setColour (juce::Label::textColourId, ConsoleLookAndFeel::textMuted);
-    sampleRateLabel.setText ("Sample Rate:", juce::dontSendNotification);
+    sampleRateLabel.setText (juce::String::fromUTF8 ("อัตราสุ่มสัญญาณ:"), juce::dontSendNotification);
     addAndMakeVisible (sampleRateLabel);
 
     for (auto* srBtn : { &sr44100Button, &sr48000Button, &sr96000Button })
@@ -70,12 +58,12 @@ SetupScreen::SetupScreen (AudioEngine& eng, X32OscClient& osc)
     // --- Section 2: Behringer X32 / X32 Rack OSC Remote Network ---
     x32TitleLabel.setFont (juce::FontOptions (15.0f, juce::Font::bold));
     x32TitleLabel.setColour (juce::Label::textColourId, ConsoleLookAndFeel::accentYellow);
-    x32TitleLabel.setText ("Behringer X32 / X32 Rack Hardware OSC Remote (Wi-Fi / LAN)", juce::dontSendNotification);
+    x32TitleLabel.setText (juce::String::fromUTF8 ("รีโมต Behringer X32 / X32 Rack ผ่านเครือข่าย (Wi‑Fi / LAN)"), juce::dontSendNotification);
     addAndMakeVisible (x32TitleLabel);
 
     x32IpLabel.setFont (juce::FontOptions (12.0f));
     x32IpLabel.setColour (juce::Label::textColourId, ConsoleLookAndFeel::textMuted);
-    x32IpLabel.setText ("Console IP Address:", juce::dontSendNotification);
+    x32IpLabel.setText (juce::String::fromUTF8 ("ที่อยู่ IP ของมิกเซอร์:"), juce::dontSendNotification);
     addAndMakeVisible (x32IpLabel);
 
     x32IpEditor.setText ("192.168.1.100");
@@ -86,7 +74,7 @@ SetupScreen::SetupScreen (AudioEngine& eng, X32OscClient& osc)
 
     x32PortLabel.setFont (juce::FontOptions (12.0f));
     x32PortLabel.setColour (juce::Label::textColourId, ConsoleLookAndFeel::textMuted);
-    x32PortLabel.setText ("Port (UDP):", juce::dontSendNotification);
+    x32PortLabel.setText (juce::String::fromUTF8 ("พอร์ต (UDP):"), juce::dontSendNotification);
     addAndMakeVisible (x32PortLabel);
 
     x32PortEditor.setText ("10023");
@@ -105,14 +93,14 @@ SetupScreen::SetupScreen (AudioEngine& eng, X32OscClient& osc)
 
     x32StatusLabel.setFont (juce::FontOptions (12.0f, juce::Font::bold));
     x32StatusLabel.setColour (juce::Label::textColourId, juce::Colour (0xffe53935)); // Red disconnected
-    x32StatusLabel.setText ("Status: OFFLINE (Virtual Practice Mode Active)", juce::dontSendNotification);
+    x32StatusLabel.setText (juce::String::fromUTF8 ("สถานะ: ออฟไลน์ (โหมดฝึกซ้อมเสมือนกำลังทำงาน)"), juce::dontSendNotification);
     addAndMakeVisible (x32StatusLabel);
 
     // --- Section 3: Pro Edition Annual Serial Key / In-App Purchase ---
     licenseTitleLabel.setFont (juce::FontOptions (15.0f, juce::Font::bold));
     licenseTitleLabel.setColour (juce::Label::textColourId, juce::Colour (0xffffd700)); // Gold
 #if JUCE_ANDROID
-    licenseTitleLabel.setText (juce::String::fromUTF8 ("👑 Mix Practice Studio Pro (Google Play / ถาวร)"), juce::dontSendNotification);
+    licenseTitleLabel.setText ("Mix Practice Studio Pro", juce::dontSendNotification);
 #else
     licenseTitleLabel.setText (juce::String::fromUTF8 ("👑 Mix Practice Studio Pro (ระบบสิทธิ์ Pro / Serial Key)"), juce::dontSendNotification);
 #endif
@@ -139,7 +127,7 @@ SetupScreen::SetupScreen (AudioEngine& eng, X32OscClient& osc)
     addAndMakeVisible (activateKeyButton);
 
 #if JUCE_ANDROID
-    buyKeyButton.setButtonText (juce::String::fromUTF8 ("💳 ซื้อ Pro ถาวร (Google Play 299฿)"));
+    buyKeyButton.setButtonText (juce::String::fromUTF8 ("ดูแอพ Pro บน Google Play"));
     buyKeyButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff1a73e8)); // Google Blue
 #else
     buyKeyButton.setButtonText (juce::String::fromUTF8 ("🛒 สั่งซื้อรหัส Pro (Shopee / เพจ)"));
@@ -152,6 +140,16 @@ SetupScreen::SetupScreen (AudioEngine& eng, X32OscClient& osc)
     restorePurchaseButton.addListener (this);
     restorePurchaseButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff37474f));
     addAndMakeVisible (restorePurchaseButton);
+
+#if JUCE_ANDROID
+    // Paid downloads unlock Pro at build time; no serial or in-app purchase flow.
+    licenseKeyLabel.setVisible (false);
+    licenseKeyEditor.setVisible (false);
+    activateKeyButton.setVisible (false);
+    buyKeyButton.setVisible (! AppEdition::isPro());
+    restorePurchaseButton.setVisible (! AppEdition::isPro());
+    restorePurchaseButton.setButtonText (juce::String::fromUTF8 ("ตั้งค่าความเป็นส่วนตัวโฆษณา"));
+#endif
 
     refreshLicenseStatus();
 
@@ -202,10 +200,10 @@ void SetupScreen::timerCallback()
     }
     else
     {
-        x32ConnectButton.setButtonText ("CONNECT TO X32");
+        x32ConnectButton.setButtonText (juce::String::fromUTF8 ("เชื่อมต่อ X32"));
         x32ConnectButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff00838f));
         x32StatusLabel.setColour (juce::Label::textColourId, juce::Colour (0xffe53935)); // Red
-        x32StatusLabel.setText ("Status: OFFLINE (Virtual Practice Mode Active)", juce::dontSendNotification);
+        x32StatusLabel.setText (juce::String::fromUTF8 ("สถานะ: ออฟไลน์ (โหมดฝึกซ้อมเสมือนกำลังทำงาน)"), juce::dontSendNotification);
     }
 }
 
@@ -304,18 +302,7 @@ void SetupScreen::buttonClicked (juce::Button* b)
     else if (b == &buyKeyButton)
     {
 #if JUCE_ANDROID
-        if (auto* env = juce::getEnv())
-        {
-            jclass billingCls = env->FindClass ("com/mixpractice/studio/PlayBillingHelper");
-            if (billingCls != nullptr)
-            {
-                jmethodID mid = env->GetStaticMethodID (billingCls, "buyProLifetime", "(Landroid/app/Activity;)V");
-                if (mid != nullptr)
-                {
-                    env->CallStaticVoidMethod (billingCls, mid, (jobject) juce::getAppContext());
-                }
-            }
-        }
+        juce::URL ("https://play.google.com/store/apps/details?id=com.mixpractice.studio.pro").launchInDefaultBrowser();
 #else
         juce::URL ("https://s.shopee.co.th/80DYoxalGQ").launchInDefaultBrowser();
 #endif
@@ -325,15 +312,17 @@ void SetupScreen::buttonClicked (juce::Button* b)
 #if JUCE_ANDROID
         if (auto* env = juce::getEnv())
         {
-            jclass billingCls = env->FindClass ("com/mixpractice/studio/PlayBillingHelper");
-            if (billingCls != nullptr)
+            jclass adsCls = env->FindClass ("com/mixpractice/studio/AdMobHelper");
+            if (adsCls != nullptr)
             {
-                jmethodID mid = env->GetStaticMethodID (billingCls, "restoreProPurchases", "(Landroid/app/Activity;)V");
-                if (mid != nullptr)
-                {
-                    env->CallStaticVoidMethod (billingCls, mid, (jobject) juce::getAppContext());
-                }
+                auto activity = juce::getCurrentActivity();
+                jmethodID mid = env->GetStaticMethodID (adsCls, "showPrivacyOptions", "(Landroid/app/Activity;)V");
+                if (mid != nullptr && activity.get() != nullptr)
+                    env->CallStaticVoidMethod (adsCls, mid, activity.get());
+                env->DeleteLocalRef (adsCls);
             }
+            if (env->ExceptionCheck())
+                env->ExceptionClear();
         }
 #else
         juce::AlertWindow::showMessageBoxAsync (
@@ -369,6 +358,13 @@ void SetupScreen::refreshSampleRateButtons()
 
 void SetupScreen::refreshLicenseStatus()
 {
+#if JUCE_ANDROID
+    licenseStatusLabel.setColour (juce::Label::textColourId, ConsoleLookAndFeel::textPrimary);
+    licenseStatusLabel.setText (juce::String::fromUTF8 (AppEdition::isPro()
+        ? "PRO • 32 แทร็ก / 8 FX • ไม่มีโฆษณา"
+        : "FREE • 8 แทร็ก / 2 FX • บันทึกโปรเจกต์ได้"), juce::dontSendNotification);
+    return;
+#endif
     if (AppEdition::isLifetimePro())
     {
         licenseStatusLabel.setColour (juce::Label::textColourId, juce::Colour (0xffffd700)); // Gold
@@ -524,6 +520,13 @@ void SetupScreen::resized()
     licenseTitleLabel.setBounds (rightArea.removeFromTop (22));
     licenseStatusLabel.setBounds (rightArea.removeFromTop (20));
     rightArea.removeFromTop (6);
+
+#if JUCE_ANDROID
+    buyKeyButton.setBounds (rightArea.removeFromTop (32));
+    rightArea.removeFromTop (8);
+    restorePurchaseButton.setBounds (rightArea.removeFromTop (32));
+    return;
+#endif
 
     licenseKeyLabel.setBounds (rightArea.removeFromTop (18));
     licenseKeyEditor.setBounds (rightArea.removeFromTop (28));

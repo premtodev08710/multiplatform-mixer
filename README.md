@@ -1,5 +1,7 @@
 # Mix Practice Studio
 
+> คู่มืออัปเดต Android, คีย์เซ็นแอพ, Free/Pro, AdMob, Firebase และขั้นตอน Google Play: [RELEASE_README.md](RELEASE_README.md)
+
 **Mix Practice Studio** คือแอปพลิเคชันฝึกซ้อมและเรียนรู้การมิกซ์เสียงแบบมัลติแทร็ก (Multitrack Mixing Practice Studio) สำหรับ **Windows**, **macOS** และ **Android**
 พัฒนาด้วย **C++17** และ **JUCE Framework 8** ออกแบบสถาปัตยกรรมระดับสตูดิโอมืออาชีพ โดยประมวลผลเสียงจริงในตัว (Real-time In-Engine DSP) ทำงานออฟไลน์ได้ 100% ไม่ใช่แอปรีโมตควบคุมมิกเซอร์ และไม่ต้องเชื่อมต่อฮาร์ดแวร์ภายนอก
 

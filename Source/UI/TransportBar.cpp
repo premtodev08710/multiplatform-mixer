@@ -204,7 +204,10 @@ void TransportBar::buttonClicked (juce::Button* b)
     }
     else if (b == &stopButton)
     {
+        const bool wasPlaying = engine.getStreamer().isPlaying();
         engine.stop();
+        if (wasPlaying && onPlaybackStopped)
+            onPlaybackStopped();
     }
     else if (b == &loopButton)
     {

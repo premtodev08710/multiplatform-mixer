@@ -110,7 +110,8 @@ public class TelemetryHelper {
             fields.put("installId",        new JSONObject().put("stringValue", installId));
             fields.put("platform",         new JSONObject().put("stringValue", "Android"));
             fields.put("osName",           new JSONObject().put("stringValue", "Android " + Build.VERSION.RELEASE));
-            fields.put("appVersion",       new JSONObject().put("stringValue", "1.0.0"));
+            fields.put("appVersion",       new JSONObject().put("stringValue",
+                    context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName));
             fields.put("deviceModel",      new JSONObject().put("stringValue", Build.MANUFACTURER + " " + Build.MODEL));
             fields.put("cpuModel",         new JSONObject().put("stringValue", Build.HARDWARE != null ? Build.HARDWARE : "arm64"));
             fields.put("firstInstallTime", new JSONObject().put("stringValue", firstInstallTime));

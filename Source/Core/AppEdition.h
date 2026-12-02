@@ -31,6 +31,8 @@ public:
     {
 #if defined(MPS_PRO_VERSION) && MPS_PRO_VERSION == 1
         return true;
+#elif JUCE_ANDROID
+        return false; // The free and paid Android apps have separate Play listings.
 #else
         if (isLifetimePro())
             return true;
@@ -60,17 +62,23 @@ public:
     /** Whether Shopee affiliate sponsor ads should be displayed. */
     static bool hasShopeeAds() noexcept
     {
+#if JUCE_ANDROID
+        return false; // Android Free uses AdMob; Android Pro is ad-free.
+#else
         if (isLifetimePro())
             return false;
         if (isYearlySubscriptionActive() && ! isTrial())
             return false;
         return true;
+#endif
     }
 
     static bool isLifetimePro() noexcept
     {
 #if defined(MPS_PRO_VERSION) && MPS_PRO_VERSION == 1
         return true;
+#elif JUCE_ANDROID
+        return false;
 #else
         return getPlan() == "lifetime";
 #endif
@@ -81,6 +89,10 @@ public:
     {
         if (isLifetimePro())
             return true;
+
+#if JUCE_ANDROID
+        return false;
+#endif
 
         const int64_t expiry = getExpiryTimestamp();
         if (expiry <= 0)
@@ -182,6 +194,9 @@ public:
     /** Ensures that new installations receive a 14-day full Pro Trial on first launch. */
     static void ensureTrialInitialized()
     {
+#if JUCE_ANDROID
+        return;
+#endif
         auto file = getLicenseFile();
         auto markerFile = file.getParentDirectory().getChildFile (".trial_started");
 

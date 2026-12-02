@@ -31,17 +31,17 @@ ScenesScreen::ScenesScreen (AudioEngine& eng, ProjectModel& proj)
     sceneNameEditor.setText ("Scene 1 - Rough Mix");
     addAndMakeVisible (sceneNameEditor);
 
-    captureSceneButton.setButtonText ("SAVE SCENE (บันทึกลงเครื่อง)");
+    captureSceneButton.setButtonText (juce::String::fromUTF8 ("บันทึกซีนลงเครื่อง (SAVE SCENE)"));
     captureSceneButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff0284c7)); // Sky Blue
     captureSceneButton.addListener (this);
     addAndMakeVisible (captureSceneButton);
 
-    recallSceneButton.setButtonText ("RECALL SCENE (เปิดซีนเดิม)");
+    recallSceneButton.setButtonText (juce::String::fromUTF8 ("เปิดซีนเดิม (RECALL SCENE)"));
     recallSceneButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xffd97706)); // Amber
     recallSceneButton.addListener (this);
     addAndMakeVisible (recallSceneButton);
 
-    deleteSceneButton.setButtonText ("DELETE (ลบ)");
+    deleteSceneButton.setButtonText (juce::String::fromUTF8 ("ลบซีน (DELETE)"));
     deleteSceneButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff991b1b)); // Crimson
     deleteSceneButton.addListener (this);
     addAndMakeVisible (deleteSceneButton);
