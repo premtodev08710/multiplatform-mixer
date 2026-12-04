@@ -128,6 +128,12 @@ endif()
 #==============================================================================
 # Main GUI Application (Free Edition)
 option(MPS_ANDROID_PRO "Build the paid Android listing with all Pro features" OFF)
+option(MPS_APPLE_APPSTORE "Enable Apple App Store signing/sandbox configuration" OFF)
+set(MPS_BUILD_NUMBER "1" CACHE STRING "Apple CFBundleVersion build number")
+set(MPS_APP_ICON "Resources/app_icon.png")
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(MPS_APP_ICON "Resources/app_icon_ios_1024.png")
+endif()
 set(MPS_MAIN_PRO_VERSION 0)
 if(ANDROID AND MPS_ANDROID_PRO)
     set(MPS_MAIN_PRO_VERSION 1)
@@ -137,11 +143,17 @@ juce_add_gui_app(MixPracticeStudio
     COMPANY_NAME "Mix Practice Studio"
     BUNDLE_ID "com.mixpractice.studio"
     VERSION 1.0.2
-    ICON_BIG Resources/app_icon.png
+    ICON_BIG "${MPS_APP_ICON}"
     FILE_SHARING_ENABLED TRUE
     DOCUMENT_BROWSER_ENABLED FALSE
     DOCUMENT_EXTENSIONS wav aif aiff flac mp3 ogg mpsproj scn
-    PLIST_TO_MERGE [[
+    PLIST_TO_MERGE "
+        <key>CFBundleVersion</key>
+        <string>${MPS_BUILD_NUMBER}</string>
+        <key>ITSAppUsesNonExemptEncryption</key>
+        <false/>
+        <key>LSApplicationCategoryType</key>
+        <string>public.app-category.music</string>
         <key>UIFileSharingEnabled</key>
         <true/>
         <key>LSSupportsOpeningDocumentsInPlace</key>
@@ -150,7 +162,9 @@ juce_add_gui_app(MixPracticeStudio
         <string>Mix Practice Studio requires microphone access for audio monitoring and recording.</string>
         <key>NSAppleMusicUsageDescription</key>
         <string>Mix Practice Studio requires access to your audio library to import audio tracks.</string>
-    ]]
+        <key>NSLocalNetworkUsageDescription</key>
+        <string>Mix Practice Studio uses the local network to communicate with Behringer X32 and M32 mixers via OSC.</string>
+    "
 )
 target_sources(MixPracticeStudio PRIVATE ${MPS_COMMON_SOURCES})
 target_compile_definitions(MixPracticeStudio PRIVATE
@@ -170,6 +184,11 @@ target_link_libraries(MixPracticeStudio PRIVATE ${MPS_COMMON_LIBRARIES})
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     target_sources(MixPracticeStudio PRIVATE Source/Audio/IOSAudioImporter.mm)
     target_link_libraries(MixPracticeStudio PRIVATE "-framework UniformTypeIdentifiers")
+elseif(APPLE AND MPS_APPLE_APPSTORE)
+    set_target_properties(MixPracticeStudio PROPERTIES
+        XCODE_ATTRIBUTE_CODE_SIGN_ENTITLEMENTS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/apple/MixPracticeStudio.macOS.entitlements"
+        XCODE_ATTRIBUTE_ENABLE_HARDENED_RUNTIME "YES"
+    )
 endif()
 
 # JUCE's Android Java bootstrap loads this library by its fixed name.
@@ -196,11 +215,17 @@ juce_add_gui_app(MixPracticeStudioPro
     COMPANY_NAME "Mix Practice Studio"
     BUNDLE_ID "com.mixpractice.studio.pro"
     VERSION 1.0.2
-    ICON_BIG Resources/app_icon.png
+    ICON_BIG "${MPS_APP_ICON}"
     FILE_SHARING_ENABLED TRUE
     DOCUMENT_BROWSER_ENABLED FALSE
     DOCUMENT_EXTENSIONS wav aif aiff flac mp3 ogg mpsproj scn
-    PLIST_TO_MERGE [[
+    PLIST_TO_MERGE "
+        <key>CFBundleVersion</key>
+        <string>${MPS_BUILD_NUMBER}</string>
+        <key>ITSAppUsesNonExemptEncryption</key>
+        <false/>
+        <key>LSApplicationCategoryType</key>
+        <string>public.app-category.music</string>
         <key>UIFileSharingEnabled</key>
         <true/>
         <key>LSSupportsOpeningDocumentsInPlace</key>
@@ -209,7 +234,9 @@ juce_add_gui_app(MixPracticeStudioPro
         <string>Mix Practice Studio requires microphone access for audio monitoring and recording.</string>
         <key>NSAppleMusicUsageDescription</key>
         <string>Mix Practice Studio requires access to your audio library to import audio tracks.</string>
-    ]]
+        <key>NSLocalNetworkUsageDescription</key>
+        <string>Mix Practice Studio uses the local network to communicate with Behringer X32 and M32 mixers via OSC.</string>
+    "
 )
 target_sources(MixPracticeStudioPro PRIVATE ${MPS_COMMON_SOURCES})
 target_compile_definitions(MixPracticeStudioPro PRIVATE
@@ -229,6 +256,11 @@ target_link_libraries(MixPracticeStudioPro PRIVATE ${MPS_COMMON_LIBRARIES})
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
     target_sources(MixPracticeStudioPro PRIVATE Source/Audio/IOSAudioImporter.mm)
     target_link_libraries(MixPracticeStudioPro PRIVATE "-framework UniformTypeIdentifiers")
+elseif(APPLE AND MPS_APPLE_APPSTORE)
+    set_target_properties(MixPracticeStudioPro PROPERTIES
+        XCODE_ATTRIBUTE_CODE_SIGN_ENTITLEMENTS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/apple/MixPracticeStudio.macOS.entitlements"
+        XCODE_ATTRIBUTE_ENABLE_HARDENED_RUNTIME "YES"
+    )
 endif()
 
 if(MSVC)
