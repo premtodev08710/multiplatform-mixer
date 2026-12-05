@@ -20,6 +20,14 @@ service cloud.firestore {
       );
     }
 
+    function isKaraokeApprovedMember() {
+      return isSignedIn() && (
+        isAdmin() ||
+        (exists(/databases/$(database)/documents/members/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/members/$(request.auth.uid)).data.get('karaokeApproved', false) == true)
+      );
+    }
+
     // Admin list (managed only by admin / Firebase Console)
     match /admins/{adminEmail} {
       allow read: if isSignedIn() && request.auth.token.email == adminEmail;
@@ -30,16 +38,20 @@ service cloud.firestore {
     match /members/{uid} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
 
-      // New member registration: cannot self-approve Lifetime or Annual
+      // New member registration: cannot self-approve Lifetime, Annual, or Karaoke
       allow create: if isSignedIn()
         && request.auth.uid == uid
         && request.resource.data.uid == uid
         && request.resource.data.proApproved == false
         && request.resource.data.get('annualApproved', false) == false
+        && request.resource.data.get('karaokeApproved', false) == false
         && !('annualKey' in request.resource.data)
         && request.resource.data.status in ['pending', 'slip_submitted']
+        && request.resource.data.get('karaokeStatus', 'pending') in ['pending', 'slip_submitted']
         && !('approvedAt' in request.resource.data)
-        && !('approvedBy' in request.resource.data);
+        && !('approvedBy' in request.resource.data)
+        && !('karaokeApprovedAt' in request.resource.data)
+        && !('karaokeApprovedBy' in request.resource.data);
 
       // Member self-update (login timestamp, profile, or slip submission) — cannot modify approval or key fields
       allow update: if isAdmin() || (
@@ -53,9 +65,16 @@ service cloud.firestore {
         && request.resource.data.get('annualApprovedAt', null) == resource.data.get('annualApprovedAt', null)
         && request.resource.data.get('approvedAt', null) == resource.data.get('approvedAt', null)
         && request.resource.data.get('approvedBy', null) == resource.data.get('approvedBy', null)
+        && request.resource.data.get('karaokeApproved', false) == resource.data.get('karaokeApproved', false)
+        && request.resource.data.get('karaokeApprovedAt', null) == resource.data.get('karaokeApprovedAt', null)
+        && request.resource.data.get('karaokeApprovedBy', null) == resource.data.get('karaokeApprovedBy', null)
         && (
           request.resource.data.status == resource.data.status ||
           (resource.data.proApproved == false && request.resource.data.status in ['pending', 'slip_submitted'])
+        )
+        && (
+          request.resource.data.get('karaokeStatus', null) == resource.data.get('karaokeStatus', null) ||
+          (resource.data.get('karaokeApproved', false) == false && request.resource.data.get('karaokeStatus', 'pending') in ['pending', 'slip_submitted'])
         )
       );
 
@@ -68,9 +87,15 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Audit log of Pro app downloads
+    // KTV Live Karaoke APK download URLs — readable ONLY by approved 99 THB buyers or admin
+    match /karaoke_releases/{docId} {
+      allow read: if isKaraokeApprovedMember();
+      allow write: if isAdmin();
+    }
+
+    // Audit log of Pro & Karaoke app downloads
     match /pro_download_events/{eventId} {
-      allow create: if isApprovedMember()
+      allow create: if (isApprovedMember() || isKaraokeApprovedMember())
         && request.resource.data.uid == request.auth.uid;
       allow read: if isAdmin();
       allow update, delete: if false;

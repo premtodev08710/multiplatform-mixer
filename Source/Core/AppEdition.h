@@ -31,8 +31,6 @@ public:
     {
 #if defined(MPS_PRO_VERSION) && MPS_PRO_VERSION == 1
         return true;
-#elif JUCE_ANDROID
-        return false; // The free and paid Android apps have separate Play listings.
 #else
         if (isLifetimePro())
             return true;
@@ -77,8 +75,6 @@ public:
     {
 #if defined(MPS_PRO_VERSION) && MPS_PRO_VERSION == 1
         return true;
-#elif JUCE_ANDROID
-        return false;
 #else
         return getPlan() == "lifetime";
 #endif
@@ -89,10 +85,6 @@ public:
     {
         if (isLifetimePro())
             return true;
-
-#if JUCE_ANDROID
-        return false;
-#endif
 
         const int64_t expiry = getExpiryTimestamp();
         if (expiry <= 0)
@@ -194,9 +186,6 @@ public:
     /** Ensures that new installations receive a 14-day full Pro Trial on first launch. */
     static void ensureTrialInitialized()
     {
-#if JUCE_ANDROID
-        return;
-#endif
         auto file = getLicenseFile();
         auto markerFile = file.getParentDirectory().getChildFile (".trial_started");
 
@@ -246,12 +235,24 @@ public:
         ActivationResult res;
         juce::String cleanKey;
 
-        // Special developer/testing override key
-        if (keyInput.trim() == "MPS-PRO-TEST-VIP" || keyInput.trim() == "PRO-LIFETIME-ACCESS")
+        // Special developer/testing override keys
+        const juce::String trimmedInput = keyInput.trim();
+        if (trimmedInput == "PRO-LIFETIME-ACCESS")
+        {
+            activateLifetimePro ("PRO-LIFETIME-ACCESS");
+            res.success = true;
+            res.daysRemaining = 9999;
+            res.message = juce::String::fromUTF8 ("เปิดใช้งานสิทธิ์ Pro ถาวร (Lifetime) สำเร็จ!");
+            return res;
+        }
+        if (trimmedInput == "MPS-PRO-TEST-VIP")
         {
             const int64_t now = juce::Time::getCurrentTime().toMilliseconds() / 1000;
             const int64_t newExpiry = now + (365LL * 86400LL);
-            saveLicenseData (newExpiry, "TEST-VIP-KEY", {}, "annual");
+            auto usedKeys = getUsedKeys();
+            if (! usedKeys.contains ("TEST-VIP-KEY"))
+                usedKeys.add ("TEST-VIP-KEY");
+            saveLicenseData (newExpiry, "TEST-VIP-KEY", usedKeys, "annual");
             res.success = true;
             res.daysRemaining = 365;
             res.message = juce::String::fromUTF8 ("เปิดใช้งานสิทธิ์ Pro สำเร็จ! (365 วัน)");

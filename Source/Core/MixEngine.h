@@ -67,6 +67,7 @@ private:
 
     std::array<ChannelDspProcessor, 6> matrixDsp;
     std::array<LinearSmoother, 6> mtxGainL, mtxGainR, mainToMtxGain;
+    ChannelDspProcessor mainDsp;
 
     std::array<ChannelDspProcessor, 8> fxReturnDsp;
     std::array<ChannelDspMeters, 8> fxReturnDspMeters;
@@ -83,7 +84,7 @@ private:
     std::array<LinearSmoother, 8> fxReturnGains;
     std::array<LinearSmoother, 4> fxSendGains;
 
-    // RTA targets: inputs 0..31, buses 32..47, matrices 48..53, FX returns 54..61.
+    // RTA targets: inputs 0..31, buses 32..47, matrices 48..53, FX returns 54..61, main LR 62.
     std::atomic<int> rtaChannel { 0 };
     int activeRtaTarget = -1;
     std::array<Biquad, 31> rtaFilters;

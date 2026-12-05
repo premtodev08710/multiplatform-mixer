@@ -51,6 +51,7 @@ public:
     void assignFilesToSlots (const juce::Array<juce::File>& files);
     void moveTrackRow (int fromSlot, int toSlot);
     void removeTrackSlot (int slot);
+    void refreshTrackList() { trackTable.updateContent(); repaint(); }
 
     std::function<void()> onBack;
 

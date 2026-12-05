@@ -99,10 +99,10 @@ SetupScreen::SetupScreen (AudioEngine& eng, X32OscClient& osc)
     // --- Section 3: Pro Edition Annual Serial Key / In-App Purchase ---
     licenseTitleLabel.setFont (juce::FontOptions (15.0f, juce::Font::bold));
     licenseTitleLabel.setColour (juce::Label::textColourId, juce::Colour (0xffffd700)); // Gold
-#if JUCE_ANDROID
+#if defined(MPS_PRO_VERSION) && MPS_PRO_VERSION == 1
     licenseTitleLabel.setText ("Mix Practice Studio Pro", juce::dontSendNotification);
 #else
-    licenseTitleLabel.setText (juce::String::fromUTF8 ("👑 Mix Practice Studio Pro (ระบบสิทธิ์ Pro / Serial Key)"), juce::dontSendNotification);
+    licenseTitleLabel.setText (juce::String::fromUTF8 ("👑 Mix Practice Studio Pro (ระบบสิทธิ์รายปี / Serial Key)"), juce::dontSendNotification);
 #endif
     addAndMakeVisible (licenseTitleLabel);
 
@@ -141,13 +141,15 @@ SetupScreen::SetupScreen (AudioEngine& eng, X32OscClient& osc)
     restorePurchaseButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff37474f));
     addAndMakeVisible (restorePurchaseButton);
 
-#if JUCE_ANDROID
-    // Paid downloads unlock Pro at build time; no serial or in-app purchase flow.
+#if defined(MPS_PRO_VERSION) && MPS_PRO_VERSION == 1
+    // Standalone paid Pro build unlocks all features at compile time; hide key entry.
     licenseKeyLabel.setVisible (false);
     licenseKeyEditor.setVisible (false);
     activateKeyButton.setVisible (false);
-    buyKeyButton.setVisible (! AppEdition::isPro());
-    restorePurchaseButton.setVisible (! AppEdition::isPro());
+    buyKeyButton.setVisible (false);
+    restorePurchaseButton.setVisible (false);
+#elif JUCE_ANDROID
+    // Free Android build supports annual Serial Key entry and AdMob privacy options.
     restorePurchaseButton.setButtonText (juce::String::fromUTF8 ("ตั้งค่าความเป็นส่วนตัวโฆษณา"));
 #endif
 
@@ -284,6 +286,8 @@ void SetupScreen::buttonClicked (juce::Button* b)
         {
             licenseKeyEditor.clear();
             refreshLicenseStatus();
+            if (onLicenseChanged)
+                onLicenseChanged();
             juce::AlertWindow::showMessageBoxAsync (
                 juce::AlertWindow::InfoIcon,
                 juce::String::fromUTF8 ("🎉 เติมวันสำเร็จ!"),
@@ -358,11 +362,9 @@ void SetupScreen::refreshSampleRateButtons()
 
 void SetupScreen::refreshLicenseStatus()
 {
-#if JUCE_ANDROID
-    licenseStatusLabel.setColour (juce::Label::textColourId, ConsoleLookAndFeel::textPrimary);
-    licenseStatusLabel.setText (juce::String::fromUTF8 (AppEdition::isPro()
-        ? "PRO • 32 แทร็ก / 8 FX • ไม่มีโฆษณา"
-        : "FREE • 8 แทร็ก / 2 FX • บันทึกโปรเจกต์ได้"), juce::dontSendNotification);
+#if defined(MPS_PRO_VERSION) && MPS_PRO_VERSION == 1
+    licenseStatusLabel.setColour (juce::Label::textColourId, juce::Colour (0xffffd700)); // Gold
+    licenseStatusLabel.setText (juce::String::fromUTF8 ("สถานะ: PRO EDITION (ถาวร • 32 แทร็ก / 8 FX • ไม่มีโฆษณา)"), juce::dontSendNotification);
     return;
 #endif
     if (AppEdition::isLifetimePro())
@@ -396,7 +398,7 @@ void SetupScreen::refreshLicenseStatus()
         else
         {
             licenseStatusLabel.setColour (juce::Label::textColourId, juce::Colour (0xff90a4ae)); // Muted Grey
-            licenseStatusLabel.setText (juce::String::fromUTF8 ("สถานะ: FREE EDITION (จำกัด 8 แทร็ก / 2 FX / บันทึกไม่ได้)"), juce::dontSendNotification);
+            licenseStatusLabel.setText (juce::String::fromUTF8 ("สถานะ: FREE EDITION (จำกัด 8 แทร็ก / 2 FX • บันทึกโปรเจกต์ได้)"), juce::dontSendNotification);
         }
     }
 }
@@ -493,11 +495,12 @@ void SetupScreen::resized()
         deviceSelector->setBounds (leftArea);
 
     // Right: X32 OSC Remote Network Setup
-    x32TitleLabel.setBounds (rightArea.removeFromTop (24));
-    x32StatusLabel.setBounds (rightArea.removeFromTop (18));
-    rightArea.removeFromTop (8);
+    const bool compactRight = (rightArea.getHeight() < 305);
+    x32TitleLabel.setBounds (rightArea.removeFromTop (compactRight ? 18 : 24));
+    x32StatusLabel.setBounds (rightArea.removeFromTop (compactRight ? 15 : 18));
+    rightArea.removeFromTop (compactRight ? 3 : 8);
 
-    auto ipRow = rightArea.removeFromTop (28);
+    auto ipRow = rightArea.removeFromTop (compactRight ? 24 : 28);
     const int ipLabelW = 40;
     const int portLabelW = 44;
     const int portEditorW = std::clamp (ipRow.getWidth() / 5, 55, 75);
@@ -508,31 +511,28 @@ void SetupScreen::resized()
     x32PortLabel.setBounds (ipRow.removeFromLeft (portLabelW));
     x32PortEditor.setBounds (ipRow.reduced (0, 1));
 
-    rightArea.removeFromTop (10);
-    auto btnRow = rightArea.removeFromTop (32);
+    rightArea.removeFromTop (compactRight ? 4 : 10);
+    auto btnRow = rightArea.removeFromTop (compactRight ? 24 : 32);
     const int btnW = (btnRow.getWidth() - 8) / 2;
     x32ConnectButton.setBounds (btnRow.removeFromLeft (btnW));
     btnRow.removeFromLeft (8);
     x32AutoDiscoverButton.setBounds (btnRow);
 
     // --- Section 3: Pro License & Annual Serial Key ---
-    rightArea.removeFromTop (20);
-    licenseTitleLabel.setBounds (rightArea.removeFromTop (22));
-    licenseStatusLabel.setBounds (rightArea.removeFromTop (20));
-    rightArea.removeFromTop (6);
+    rightArea.removeFromTop (compactRight ? 8 : 20);
+    licenseTitleLabel.setBounds (rightArea.removeFromTop (compactRight ? 18 : 22));
+    licenseStatusLabel.setBounds (rightArea.removeFromTop (compactRight ? 16 : 20));
+    rightArea.removeFromTop (compactRight ? 3 : 6);
 
-#if JUCE_ANDROID
-    buyKeyButton.setBounds (rightArea.removeFromTop (32));
-    rightArea.removeFromTop (8);
-    restorePurchaseButton.setBounds (rightArea.removeFromTop (32));
+#if defined(MPS_PRO_VERSION) && MPS_PRO_VERSION == 1
     return;
 #endif
 
-    licenseKeyLabel.setBounds (rightArea.removeFromTop (18));
-    licenseKeyEditor.setBounds (rightArea.removeFromTop (28));
-    rightArea.removeFromTop (8);
+    licenseKeyLabel.setBounds (rightArea.removeFromTop (compactRight ? 15 : 18));
+    licenseKeyEditor.setBounds (rightArea.removeFromTop (compactRight ? 24 : 28));
+    rightArea.removeFromTop (compactRight ? 4 : 8);
 
-    auto licBtnRow = rightArea.removeFromTop (32);
+    auto licBtnRow = rightArea.removeFromTop (compactRight ? 26 : 32);
     const int licBtnW = (licBtnRow.getWidth() - 16) / 3;
     activateKeyButton.setBounds (licBtnRow.removeFromLeft (licBtnW));
     licBtnRow.removeFromLeft (8);

@@ -24,6 +24,7 @@ public:
     void buttonClicked (juce::Button* button) override;
 
     std::function<void()> onBack;
+    std::function<void()> onLicenseChanged;
 
 private:
     juce::TextButton backButton { juce::String::fromUTF8 ("< กลับมิกเซอร์") };

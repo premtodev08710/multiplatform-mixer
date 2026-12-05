@@ -59,7 +59,7 @@ private:
     juce::TextButton sendsOnFadersButton { "SENDS ON FADERS" };
     juce::ComboBox sofTargetCombo;
     bool sendsOnFaderActive = false;
-    int sofTarget = 0; // 0 = FX 1, 1 = FX 2, 2 = FX 3, 3 = FX 4
+    int sofTarget = 12; // 0..11 = Bus 1..12, 12..15 = Bus 13..16 (FX 1..4); matches sofTargetCombo default ID 13
 
     juce::Label autoMixLabel { {}, "AUTO MIXING" };
     juce::TextButton autoMixXButton { "X" };

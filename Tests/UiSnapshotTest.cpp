@@ -76,7 +76,42 @@ int main (int argc, char* argv[])
                     }
                 }
         if (tested != 6) ++failures;
-        std::cout << "Bus send UI: " << tested << " matrix sends, " << failures << " failures\n";
+
+        // Verify Main LR Detail supports Matrix 1..6 sends, DSP, fader, and RTA.
+        detail.setSelectedStrip (mps::ChannelStripComponent::StripType::Master, 0);
+        if (host.getMixEngine().getRtaChannel() != (int) mps::kMaxInputChannels + 30) ++failures;
+        for (auto* child : detail.getChildren())
+            if (auto* button = dynamic_cast<juce::TextButton*> (child))
+                if (button->getButtonText() == "SENDS") detail.buttonClicked (button);
+        int masterTested = 0;
+        for (auto* child : detail.getChildren())
+            if (auto* slider = dynamic_cast<juce::Slider*> (child))
+                if (slider->getName().startsWith ("Send "))
+                {
+                    const int index = slider->getName().substring (5).getIntValue() - 1;
+                    if (slider->isVisible() != (index < 6)) ++failures;
+                    if (index < 6)
+                    {
+                        slider->setValue (mps::faderDbToPos (-9.0f), juce::sendNotificationSync);
+                        if (std::abs (host.getMixerParams().main.matrixSends[(size_t) index].get() + 9.0f) > 0.2f) ++failures;
+                        ++masterTested;
+                    }
+                }
+        if (masterTested != 6) ++failures;
+
+        // Verify X32 .scn import preserves Main LR fader instead of overwriting it with /main/st/mix/01..06.
+        const juce::String scnSample =
+            "/main/st/mix ON -6.0 +0\n"
+            "/main/st/mix/01 ON -oo +0 POST 0\n"
+            "/main/st/mix/02 ON -12.0\n"
+            "/ch/02/mix/09 ON -oo +0 GRP 0\n";
+        if (project.loadX32SceneText (scnSample).failed()) ++failures;
+        if (std::abs (host.getMixerParams().main.faderDb.get() + 6.0f) > 0.1f) ++failures;
+        if (host.getMixerParams().main.matrixSends[0].get() > -89.0f) ++failures;
+        if (std::abs (host.getMixerParams().main.matrixSends[1].get() + 12.0f) > 0.1f) ++failures;
+        if (! host.getMixerParams().channels[1].sendMutes[8].getBool()) ++failures;
+
+        std::cout << "Bus & MainLR send UI: " << tested << "+" << masterTested << " matrix sends, " << failures << " failures\n";
         return failures == 0 ? 0 : 1;
     }
 

@@ -1829,6 +1829,28 @@ TEST (fx5StereoEnhancerInsertDistortion)
     CHECK (rig.R() != 0.0f);
 }
 
+TEST (mainLrDspRtaAndFullResetDefaults)
+{
+    EngineRig rig;
+    rig.setDc (0, 0.2f, 0.2f, 2);
+    rig.params.channels[0].source.set (0);
+    rig.params.main.dsp.eqLowGainDb.set (6.0206f);
+    rig.params.main.matrixSends[0].set (-6.0f);
+    rig.params.buses[0].matrixSends[2].set (-3.0f);
+    rig.engine.setRtaChannel (kMaxInputChannels + 30);
+    rig.run (60);
+    CHECK_NEAR (rig.L(), 0.4f, 0.01f);
+
+    // Resetting mixer must clear Main LR DSP and all Matrix sends so no stale sends remain.
+    rig.params.resetToDefaults();
+    CHECK_NEAR (rig.params.main.dsp.eqLowGainDb.get(), 0.0f, 1e-5f);
+    for (int m = 0; m < 6; ++m)
+    {
+        CHECK (rig.params.main.matrixSends[(size_t) m].get() <= -89.0f);
+        CHECK (rig.params.buses[0].matrixSends[(size_t) m].get() <= -89.0f);
+    }
+}
+
 int main() { return mpstest::runAll ("MixPracticeCoreTests"); }
 
 

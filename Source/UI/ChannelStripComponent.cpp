@@ -15,7 +15,8 @@ ChannelStripComponent::ChannelStripComponent (int ch, AudioEngine& eng, ProjectM
                              || stripType == StripType::Aux
                              || stripType == StripType::FxReturn
                              || stripType == StripType::Bus
-                             || stripType == StripType::Matrix);
+                             || stripType == StripType::Matrix
+                             || stripType == StripType::Master);
 
     if (canOpenDetail)
     {
@@ -62,7 +63,7 @@ ChannelStripComponent::ChannelStripComponent (int ch, AudioEngine& eng, ProjectM
         panSlider.setSliderStyle (juce::Slider::RotaryVerticalDrag);
         panSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
         panSlider.setRange (-1.0, 1.0, 0.01);
-        panSlider.setValue (0.0);
+        panSlider.setValue (0.0, juce::dontSendNotification);
         panSlider.addListener (this);
         addAndMakeVisible (panSlider);
 
@@ -82,7 +83,7 @@ ChannelStripComponent::ChannelStripComponent (int ch, AudioEngine& eng, ProjectM
     faderSlider.setSliderStyle (juce::Slider::LinearVertical);
     faderSlider.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
     faderSlider.setRange (0.0, 1.0, 0.001);
-    faderSlider.setValue (faderDbToPos (0.0f));
+    faderSlider.setValue (faderDbToPos (0.0f), juce::dontSendNotification);
     faderSlider.addListener (this);
     addAndMakeVisible (faderSlider);
 
@@ -93,7 +94,25 @@ ChannelStripComponent::ChannelStripComponent (int ch, AudioEngine& eng, ProjectM
     faderValueLabel.setColour (juce::Label::textColourId, ConsoleLookAndFeel::textPrimary);
     faderValueLabel.setEditable (true, false, false);
     faderValueLabel.onTextChange = [this] {
-        const float db = faderValueLabel.getText().getFloatValue();
+        if (ignoreCallbacks) return;
+        const auto txt = faderValueLabel.getText().trim().toLowerCase();
+        if (txt.isEmpty())
+        {
+            updateFromModel();
+            return;
+        }
+        if (txt.contains ("inf") || txt.contains ("oo"))
+        {
+            faderSlider.setValue (faderDbToPos (kFaderMinDb));
+            return;
+        }
+        const auto numeric = txt.upToFirstOccurrenceOf ("db", false, true).trim();
+        if (! numeric.containsAnyOf ("0123456789"))
+        {
+            updateFromModel();
+            return;
+        }
+        const float db = juce::jlimit (kFaderMinDb, kFaderMaxDb, numeric.getFloatValue());
         faderSlider.setValue (faderDbToPos (db));
     };
     addAndMakeVisible (faderValueLabel);
@@ -174,7 +193,8 @@ juce::MouseCursor ChannelStripComponent::getMouseCursor()
                              || stripType == StripType::Aux
                              || stripType == StripType::FxReturn
                              || stripType == StripType::Bus
-                             || stripType == StripType::Matrix);
+                             || stripType == StripType::Matrix
+                             || stripType == StripType::Master);
 
     if (canOpenDetail)
     {
@@ -191,7 +211,8 @@ void ChannelStripComponent::mouseDown (const juce::MouseEvent& e)
                              || stripType == StripType::Aux
                              || stripType == StripType::FxReturn
                              || stripType == StripType::Bus
-                             || stripType == StripType::Matrix);
+                             || stripType == StripType::Matrix
+                             || stripType == StripType::Master);
 
     if (canOpenDetail)
     {
@@ -216,7 +237,8 @@ void ChannelStripComponent::mouseDoubleClick (const juce::MouseEvent&)
                              || stripType == StripType::Aux
                              || stripType == StripType::FxReturn
                              || stripType == StripType::Bus
-                             || stripType == StripType::Matrix);
+                             || stripType == StripType::Matrix
+                             || stripType == StripType::Master);
 
     if (canOpenDetail && onOpenDetail)
     {
@@ -305,7 +327,7 @@ void ChannelStripComponent::updateFromModel()
         scribbleSource.setText ("AUX IN", juce::dontSendNotification);
 
         panSlider.setValue (ap.pan.get(), juce::dontSendNotification);
-        soloButton.setToggleState (false, juce::dontSendNotification);
+        soloButton.setToggleState (ap.solo.getBool(), juce::dontSendNotification);
         muteButton.setToggleState (ap.mute.getBool(), juce::dontSendNotification);
 
         const float db = ap.faderDb.get();
@@ -328,7 +350,7 @@ void ChannelStripComponent::updateFromModel()
         }
 
         panSlider.setValue (bp.pan.get(), juce::dontSendNotification);
-        soloButton.setToggleState (false, juce::dontSendNotification);
+        soloButton.setToggleState (bp.solo.getBool(), juce::dontSendNotification);
         muteButton.setToggleState (bp.mute.getBool(), juce::dontSendNotification);
 
         const float db = bp.faderDb.get();
@@ -342,7 +364,7 @@ void ChannelStripComponent::updateFromModel()
         scribbleSource.setText ("MATRIX", juce::dontSendNotification);
 
         panSlider.setValue (mp.pan.get(), juce::dontSendNotification);
-        soloButton.setToggleState (false, juce::dontSendNotification);
+        soloButton.setToggleState (mp.solo.getBool(), juce::dontSendNotification);
         muteButton.setToggleState (mp.mute.getBool(), juce::dontSendNotification);
 
         const float db = mp.faderDb.get();
@@ -419,14 +441,60 @@ void ChannelStripComponent::timerCallback()
     {
         auto& rp = engine.getMixerParams().fxReturns[(size_t) channelIndex];
         const float modelFaderPos = faderDbToPos (rp.faderDb.get());
-        if (! faderSlider.isMouseButtonDown() && std::abs ((float) faderSlider.getValue() - modelFaderPos) > 0.005f)
+        if ((! faderSlider.isMouseButtonDown() && std::abs ((float) faderSlider.getValue() - modelFaderPos) > 0.005f)
+            || muteButton.getToggleState() != rp.mute.getBool()
+            || soloButton.getToggleState() != rp.solo.getBool())
+            updateFromModel();
+    }
+    else if (stripType == StripType::Aux)
+    {
+        auto& ap = engine.getMixerParams().auxes[(size_t) channelIndex];
+        const float modelFaderPos = faderDbToPos (ap.faderDb.get());
+        if ((! faderSlider.isMouseButtonDown() && std::abs ((float) faderSlider.getValue() - modelFaderPos) > 0.005f)
+            || muteButton.getToggleState() != ap.mute.getBool()
+            || soloButton.getToggleState() != ap.solo.getBool())
+            updateFromModel();
+    }
+    else if (stripType == StripType::Bus)
+    {
+        auto& bp = engine.getMixerParams().buses[(size_t) channelIndex];
+        const float modelFaderPos = faderDbToPos (bp.faderDb.get());
+        if ((! faderSlider.isMouseButtonDown() && std::abs ((float) faderSlider.getValue() - modelFaderPos) > 0.005f)
+            || muteButton.getToggleState() != bp.mute.getBool()
+            || soloButton.getToggleState() != bp.solo.getBool())
+            updateFromModel();
+    }
+    else if (stripType == StripType::Matrix)
+    {
+        auto& mp = engine.getMixerParams().matrices[(size_t) channelIndex];
+        const float modelFaderPos = faderDbToPos (mp.faderDb.get());
+        if ((! faderSlider.isMouseButtonDown() && std::abs ((float) faderSlider.getValue() - modelFaderPos) > 0.005f)
+            || muteButton.getToggleState() != mp.mute.getBool()
+            || soloButton.getToggleState() != mp.solo.getBool())
+            updateFromModel();
+    }
+    else if (stripType == StripType::Dca)
+    {
+        auto& dp = engine.getMixerParams().dcas[(size_t) channelIndex];
+        const float modelFaderPos = faderDbToPos (dp.faderDb.get());
+        if ((! faderSlider.isMouseButtonDown() && std::abs ((float) faderSlider.getValue() - modelFaderPos) > 0.005f)
+            || muteButton.getToggleState() != dp.mute.getBool())
+            updateFromModel();
+    }
+    else if (stripType == StripType::MainC)
+    {
+        auto& p = engine.getMixerParams();
+        const float modelFaderPos = faderDbToPos (p.monoFaderDb.get());
+        if ((! faderSlider.isMouseButtonDown() && std::abs ((float) faderSlider.getValue() - modelFaderPos) > 0.005f)
+            || muteButton.getToggleState() != p.monoMute.getBool())
             updateFromModel();
     }
     else if (stripType == StripType::Master)
     {
         auto& mp = engine.getMixerParams().main;
         const float modelFaderPos = faderDbToPos (mp.faderDb.get());
-        if (! faderSlider.isMouseButtonDown() && std::abs ((float) faderSlider.getValue() - modelFaderPos) > 0.005f)
+        if ((! faderSlider.isMouseButtonDown() && std::abs ((float) faderSlider.getValue() - modelFaderPos) > 0.005f)
+            || muteButton.getToggleState() != mp.mute.getBool())
             updateFromModel();
     }
 }
@@ -509,6 +577,12 @@ void ChannelStripComponent::buttonClicked (juce::Button* button)
         }
         else if (stripType == StripType::FxReturn)
             engine.getMixerParams().fxReturns[(size_t) channelIndex].solo.setBool (soloButton.getToggleState());
+        else if (stripType == StripType::Aux)
+            engine.getMixerParams().auxes[(size_t) channelIndex].solo.setBool (soloButton.getToggleState());
+        else if (stripType == StripType::Bus)
+            engine.getMixerParams().buses[(size_t) channelIndex].solo.setBool (soloButton.getToggleState());
+        else if (stripType == StripType::Matrix)
+            engine.getMixerParams().matrices[(size_t) channelIndex].solo.setBool (soloButton.getToggleState());
     }
     else if (button == &muteButton)
     {

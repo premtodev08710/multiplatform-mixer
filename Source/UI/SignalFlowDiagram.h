@@ -13,7 +13,7 @@ public:
     SignalFlowDiagram();
     ~SignalFlowDiagram() override = default;
 
-    enum class StripMode { Input, Aux, FxReturn, Bus, Matrix };
+    enum class StripMode { Input, Aux, FxReturn, Bus, Matrix, Master };
     void setStripMode (StripMode mode) { currentMode = mode; resized(); repaint(); }
 
     void setPreEq (bool pre) { isPre = pre; repaint(); }

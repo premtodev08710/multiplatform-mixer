@@ -134,6 +134,7 @@ template<class F> void visitConsoleState (MixerParams& mixer, F&& field)
         field (prefix + ".mute", p.mute);
         field (prefix + ".insertFxSlot", p.insertFxSlot);
         for (int j = 0; j < 6; ++j) field (prefix + ".matrixSends." + juce::String (j), p.matrixSends[(size_t) j]);
+        dsp (prefix + ".dsp", p.dsp);
     }
     field ("monitorMode", mixer.monitorMode);
     field ("monitorLevelDb", mixer.monitorLevelDb);

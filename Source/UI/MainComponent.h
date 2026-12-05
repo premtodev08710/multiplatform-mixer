@@ -36,7 +36,7 @@ public:
     bool keyPressed (const juce::KeyPress& key) override;
     void buttonClicked (juce::Button* button) override;
 
-    void showScreen (int screenIndex);
+    void showScreen (int screenIndex, bool preserveDetailStrip = false);
 
     void saveCurrentSession (bool showNotification = false);
     void restorePreviousSession();

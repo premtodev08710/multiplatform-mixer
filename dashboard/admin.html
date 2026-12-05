@@ -1309,6 +1309,36 @@
               </div>
             </form>
           </div>
+
+          <div class="panel card-info" style="margin-top: 16px;">
+            <div class="panel-header">
+              <div class="panel-title">
+                <i class="fas fa-microphone" style="color:#ec4899;"></i>
+                <span>จัดการลิงก์ดาวน์โหลด KTV Live คาราโอเกะ 99฿ (Firestore: karaoke_releases/current)</span>
+              </div>
+              <button type="button" class="btn btn-primary" onclick="seedDefaultKaraokeReleaseUrls()">
+                <i class="fas fa-rotate"></i> เติมค่าเริ่มต้น GitHub Release (ktv-live-v1.0.0)
+              </button>
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+              ลิงก์ไฟล์ APK คาราโอเกะจะถูกส่งให้เฉพาะสมาชิกที่จ่าย 99 บาทและได้รับอนุมัติสิทธิ์คาราโอเกะแล้วเท่านั้น
+            </p>
+            <form id="karaokeReleaseForm" onsubmit="return saveKaraokeReleaseUrls(event)" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
+              <div>
+                <label style="display:block; font-size:12.5px; font-weight:600; color:var(--text-secondary); margin-bottom:4px;">เวอร์ชัน (Version)</label>
+                <input type="text" id="karaokeRelVersion" class="login-input" placeholder="v1.0.0" />
+              </div>
+              <div style="grid-column: span 2;">
+                <label style="display:block; font-size:12.5px; font-weight:600; color:var(--text-secondary); margin-bottom:4px;">🤖 KTV Live คาราโอเกะ Android (.apk)</label>
+                <input type="url" id="karaokeRelAndroidApk" class="login-input" placeholder="https://github.com/premtodev08710/multiplatform-mixer/releases/download/ktv-live-v1.0.0/KTV-Live-Karaoke.apk" />
+              </div>
+              <div style="grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+                <button type="submit" class="btn btn-success" id="btnSaveKaraokeRelease" style="padding: 9px 20px;">
+                  <i class="fas fa-floppy-disk"></i> บันทึกลิงก์ APK คาราโอเกะ
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
 
         <!-- TAB 1: DOWNLOAD ANALYTICS -->
@@ -3050,6 +3080,67 @@
       return false;
     };
 
+    const DEFAULT_KARAOKE_RELEASE = {
+      version: 'v1.0.0',
+      androidApkUrl: 'https://github.com/premtodev08710/multiplatform-mixer/releases/download/ktv-live-v1.0.0/KTV-Live-Karaoke.apk',
+      androidApkSize: '3.3 MB'
+    };
+
+    function populateKaraokeReleaseForm(data) {
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+      setVal('karaokeRelVersion', data?.version || DEFAULT_KARAOKE_RELEASE.version);
+      setVal('karaokeRelAndroidApk', data?.androidApkUrl || DEFAULT_KARAOKE_RELEASE.androidApkUrl);
+    }
+
+    window.seedDefaultKaraokeReleaseUrls = function() {
+      populateKaraokeReleaseForm(DEFAULT_KARAOKE_RELEASE);
+    };
+
+    window.saveKaraokeReleaseUrls = async function(e) {
+      if (e) e.preventDefault();
+      if (!isFirebaseAdmin(currentAdminUser)) {
+        alert('กรุณายืนยันตัวตนด้วย Google Admin (premtodev.08710@gmail.com) ก่อนบันทึกครับ');
+        return false;
+      }
+      const btn = document.getElementById('btnSaveKaraokeRelease');
+      if (btn) btn.disabled = true;
+      try {
+        const getVal = (id) => (document.getElementById(id)?.value || '').trim();
+        await setDoc(doc(db, 'karaoke_releases', 'current'), {
+          version: getVal('karaokeRelVersion') || 'v1.0.0',
+          androidApkUrl: getVal('karaokeRelAndroidApk') || DEFAULT_KARAOKE_RELEASE.androidApkUrl,
+          androidApkSize: '3.3 MB',
+          updatedAt: new Date().toISOString(),
+          updatedBy: currentAdminUser.email
+        }, { merge: true });
+        alert('✅ บันทึกลิงก์ดาวน์โหลด KTV Live คาราโอเกะ APK เรียบร้อยแล้ว!');
+      } catch (err) {
+        alert('❌ บันทึกไม่สำเร็จ: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+      return false;
+    };
+
+    async function loadOrSeedKaraokeReleaseConfig() {
+      try {
+        const ref = doc(db, 'karaoke_releases', 'current');
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          populateKaraokeReleaseForm(snap.data());
+        } else {
+          await setDoc(ref, {
+            ...DEFAULT_KARAOKE_RELEASE,
+            updatedAt: new Date().toISOString(),
+            updatedBy: currentAdminUser?.email || 'admin'
+          });
+          populateKaraokeReleaseForm(DEFAULT_KARAOKE_RELEASE);
+        }
+      } catch (err) {
+        console.warn('loadOrSeedKaraokeReleaseConfig notice:', err);
+      }
+    }
+
     async function loadOrSeedProReleaseConfig() {
       try {
         const ref = doc(db, 'pro_releases', 'current');
@@ -3068,12 +3159,13 @@
       } catch (err) {
         console.warn('loadOrSeedProReleaseConfig notice:', err);
       }
+      await loadOrSeedKaraokeReleaseConfig();
     }
 
     function updateMembersKpi() {
       const total = allMembers.length;
-      const pendingSlips = allMembers.filter(m => m.status === 'slip_submitted').length;
-      const approved = allMembers.filter(m => m.proApproved === true || m.annualApproved === true).length;
+      const pendingSlips = allMembers.filter(m => m.status === 'slip_submitted' || m.karaokeStatus === 'slip_submitted').length;
+      const approved = allMembers.filter(m => m.proApproved === true || m.annualApproved === true || m.karaokeApproved === true).length;
 
       const elTotal = document.getElementById('kpiMembersTotal');
       const elPending = document.getElementById('kpiMembersPendingSlips');
@@ -3364,6 +3456,80 @@
       }
     };
 
+    window.approveMemberKaraoke = async function(uid, email) {
+      if (!isFirebaseAdmin(currentAdminUser)) {
+        alert('กรุณายืนยันตัวตนด้วย Google Admin ก่อนครับ');
+        return;
+      }
+      if (!confirm(`ยืนยันอนุมัติสิทธิ์ดาวน์โหลด KTV Live คาราโอเกะ APK (99฿) ให้บัญชี "${email}" ใช่หรือไม่?`)) return;
+      try {
+        await setDoc(doc(db, 'members', uid), {
+          karaokeApproved: true,
+          karaokeStatus: 'approved',
+          karaokeApprovedAt: new Date().toISOString(),
+          karaokeApprovedBy: currentAdminUser.email,
+          karaokeRejectReason: ''
+        }, { merge: true });
+        window.closeSlipLightbox();
+        alert(`✅ อนุมัติสิทธิ์ดาวน์โหลด KTV Live คาราโอเกะให้ ${email} เรียบร้อยแล้ว!`);
+      } catch (err) {
+        alert('❌ อนุมัติไม่สำเร็จ: ' + err.message);
+      }
+    };
+
+    window.rejectMemberKaraokeSlip = async function(uid, email) {
+      if (!isFirebaseAdmin(currentAdminUser)) {
+        alert('กรุณายืนยันตัวตนด้วย Google Admin ก่อนครับ');
+        return;
+      }
+      const reason = prompt(`ระบุเหตุผลที่ปฏิเสธสลิปคาราโอเกะของ "${email}" (เช่น ยอดเงินไม่ตรง / ภาพไม่ชัด):`, 'ยอดโอน 99 บาทไม่ตรงหรือไม่พบยอดในบัญชี กรุณาตรวจสอบและส่งสลิปใหม่');
+      if (reason === null) return;
+      try {
+        await setDoc(doc(db, 'members', uid), {
+          karaokeStatus: 'rejected',
+          karaokeRejectReason: reason.trim()
+        }, { merge: true });
+        window.closeSlipLightbox();
+      } catch (err) {
+        alert('❌ อัพเดตสถานะไม่สำเร็จ: ' + err.message);
+      }
+    };
+
+    window.revokeMemberKaraoke = async function(uid, email) {
+      if (!isFirebaseAdmin(currentAdminUser)) return;
+      if (!confirm(`ต้องการยกเลิกสิทธิ์ดาวน์โหลด KTV Live คาราโอเกะ ของ "${email}" ใช่หรือไม่?`)) return;
+      try {
+        await setDoc(doc(db, 'members', uid), {
+          karaokeApproved: false,
+          karaokeStatus: 'pending'
+        }, { merge: true });
+        window.closeSlipLightbox();
+      } catch (err) {
+        alert('❌ ยกเลิกสิทธิ์ไม่สำเร็จ: ' + err.message);
+      }
+    };
+
+    window.openKaraokeSlipLightbox = function(uid) {
+      const m = allMembers.find(x => x.id === uid);
+      if (!m || !m.karaokeSlipImage) return;
+      const modal = document.getElementById('slipLightboxModal');
+      document.getElementById('slipModalTitle').textContent = `🎤 สลิปคาราโอเกะของ ${m.displayName || m.email || uid}`;
+      document.getElementById('slipModalSub').textContent = `${m.email || ''} • ส่งเมื่อ ${formatDateTime(m.karaokeSlipSubmittedAt)}`;
+      document.getElementById('slipLightboxImg').src = m.karaokeSlipImage;
+      document.getElementById('slipModalMeta').innerHTML = `
+        <div><strong>สินค้าที่สั่งซื้อ:</strong> <span class="badge" style="background:#fce7f3; color:#9d174d; border:1px solid #f9a8d4;">🎤 KTV Live คาราโอเกะ APK (99 บาท)</span></div>
+        <div><strong>ยอดที่แจ้ง:</strong> ${Number(m.karaokeSlipAmount || 99)} บาท</div>
+        <div><strong>ช่องทางติดต่อ:</strong> ${escapeHtml(m.karaokeSlipContact || m.slipContact || '-')}</div>
+        <div><strong>หมายเหตุ / เวลาโอน:</strong> ${escapeHtml(m.karaokeSlipNote || '-')}</div>
+      `;
+      const actionsEl = document.getElementById('slipModalActions');
+      actionsEl.innerHTML = `
+        <button type="button" class="btn btn-danger" onclick="rejectMemberKaraokeSlip('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">❌ ปฏิเสธสลิปคาราโอเกะ</button>
+        <button type="button" class="btn" style="background:#db2777; border-color:#db2777; color:#fff; font-weight:700;" onclick="approveMemberKaraoke('${escapeAttr(uid)}', '${escapeAttr(m.email || '')}')">🎤 อนุมัติคาราโอเกะ (99฿)</button>
+      `;
+      if (modal) modal.style.display = 'flex';
+    };
+
     window.deleteMemberRecord = async function(uid, email) {
       if (!isFirebaseAdmin(currentAdminUser)) return;
       if (!confirm(`ต้องการลบข้อมูลสมาชิก "${email}" ออกจากฐานข้อมูลใช่หรือไม่?`)) return;
@@ -3421,24 +3587,27 @@
       const search = (document.getElementById('memberSearchInput')?.value || '').trim().toLowerCase();
 
       const filtered = allMembers.filter(m => {
-        const hasAnyApproval = m.proApproved === true || m.annualApproved === true;
-        const effStatus = (m.status === 'slip_submitted') ? 'slip_submitted' : (hasAnyApproval ? 'approved' : (m.status || 'pending'));
+        const hasAnyApproval = m.proApproved === true || m.annualApproved === true || m.karaokeApproved === true;
+        const hasAnySlipPending = m.status === 'slip_submitted' || m.karaokeStatus === 'slip_submitted';
+        const effStatus = hasAnySlipPending ? 'slip_submitted' : (hasAnyApproval ? 'approved' : (m.status || 'pending'));
         if (filter !== 'all' && effStatus !== filter) return false;
         if (!search) return true;
         return (
           (m.displayName || '').toLowerCase().includes(search) ||
           (m.email || '').toLowerCase().includes(search) ||
           (m.slipContact || '').toLowerCase().includes(search) ||
+          (m.karaokeSlipContact || '').toLowerCase().includes(search) ||
           (m.slipNote || '').toLowerCase().includes(search) ||
+          (m.karaokeSlipNote || '').toLowerCase().includes(search) ||
           (m.annualKey || '').toLowerCase().includes(search)
         );
       });
 
       // Sort: slip_submitted first, then newest
       filtered.sort((a, b) => {
-        const score = (x) => (x.status === 'slip_submitted') ? 0 : ((x.proApproved || x.annualApproved) ? 2 : 1);
+        const score = (x) => (x.status === 'slip_submitted' || x.karaokeStatus === 'slip_submitted') ? 0 : ((x.proApproved || x.annualApproved || x.karaokeApproved) ? 2 : 1);
         if (score(a) !== score(b)) return score(a) - score(b);
-        return new Date(b.slipSubmittedAt || b.lastLoginAt || b.createdAt || 0) - new Date(a.slipSubmittedAt || a.lastLoginAt || a.createdAt || 0);
+        return new Date(b.karaokeSlipSubmittedAt || b.slipSubmittedAt || b.lastLoginAt || b.createdAt || 0) - new Date(a.karaokeSlipSubmittedAt || a.slipSubmittedAt || a.lastLoginAt || a.createdAt || 0);
       });
 
       if (filtered.length === 0) {
@@ -3461,11 +3630,20 @@
         if (m.annualApproved && m.annualKey) {
           statusBadges.push(`<span class="badge" style="background:#d1ecf1; color:#0c5460; border:1px solid #bee5eb;">🔑 อนุมัติรายปี</span>`);
         }
+        if (m.karaokeApproved) {
+          statusBadges.push(`<span class="badge" style="background:#fce7f3; color:#9d174d; border:1px solid #f9a8d4;">🎤 อนุมัติคาราโอเกะ</span>`);
+        }
         if (m.status === 'slip_submitted') {
           statusBadges.push(`<span class="badge" style="background:#fff3cd; color:#856404; border:1px solid #ffeeba;">⏳ รอตรวจสลิป (${isAnnualReq ? '99฿' : '299฿'})</span>`);
         } else if (m.status === 'rejected') {
           statusBadges.push(`<span class="badge" style="background:#f8d7da; color:#721c24; border:1px solid #f5c6cb;">❌ สลิปไม่ผ่าน</span>`);
-        } else if (statusBadges.length === 0) {
+        }
+        if (m.karaokeStatus === 'slip_submitted') {
+          statusBadges.push(`<span class="badge" style="background:#fce7f3; color:#9d174d; border:1px solid #f472b6;">⏳ รอตรวจสลิปคาราโอเกะ (99฿)</span>`);
+        } else if (m.karaokeStatus === 'rejected') {
+          statusBadges.push(`<span class="badge" style="background:#f8d7da; color:#721c24; border:1px solid #f5c6cb;">❌ สลิปคาราโอเกะไม่ผ่าน</span>`);
+        }
+        if (statusBadges.length === 0) {
           statusBadges.push(`<span class="badge" style="background:#e9ecef; color:#495057;">🔒 ยังไม่ส่งสลิป</span>`);
         }
 
@@ -3483,12 +3661,26 @@
              ${m.annualEmailSent ? `<div style="font-size:10.5px; color:#28a745;">✉️ ส่ง Gmail แล้ว</div>` : ''}`
           : '';
 
-        const slipCell = m.slipImage
-          ? `<button type="button" onclick="openSlipLightbox('${escapeAttr(m.id)}')" style="background:#f8f9fa; border:1px solid #ced4da; border-radius:6px; padding:4px; cursor:pointer; display:inline-flex; flex-direction:column; align-items:center; gap:3px;">
-               <img src="${m.slipImage}" alt="สลิป" style="width:64px; height:64px; object-fit:cover; border-radius:6px;" />
-               <span style="font-size:10px; color:#007bff; font-weight:700;">🔍 ดูรูปใหญ่</span>
-             </button>
-             <div>${planTag}</div>`
+        const slipParts = [];
+        if (m.slipImage) {
+          slipParts.push(`
+            <button type="button" onclick="openSlipLightbox('${escapeAttr(m.id)}')" style="background:#f8f9fa; border:1px solid #ced4da; border-radius:6px; padding:4px; cursor:pointer; display:inline-flex; flex-direction:column; align-items:center; gap:3px;">
+              <img src="${m.slipImage}" alt="สลิป" style="width:64px; height:64px; object-fit:cover; border-radius:6px;" />
+              <span style="font-size:10px; color:#007bff; font-weight:700;">🔍 ดูรูปใหญ่</span>
+            </button>
+            <div>${planTag}</div>
+          `);
+        }
+        if (m.karaokeSlipImage) {
+          slipParts.push(`
+            <button type="button" onclick="openKaraokeSlipLightbox('${escapeAttr(m.id)}')" style="background:#fdf2f8; border:1px solid #f472b6; border-radius:6px; padding:4px; cursor:pointer; display:inline-flex; flex-direction:column; align-items:center; gap:3px; margin-top:4px;">
+              <img src="${m.karaokeSlipImage}" alt="สลิปคาราโอเกะ" style="width:64px; height:64px; object-fit:cover; border-radius:6px;" />
+              <span style="font-size:10px; color:#db2777; font-weight:700;">🎤 สลิป 99฿</span>
+            </button>
+          `);
+        }
+        const slipCell = slipParts.length > 0
+          ? slipParts.join('')
           : `<span style="font-size:12px; color:var(--text-muted);">ยังไม่แนบสลิป</span>`;
 
         const btns = [];
@@ -3520,6 +3712,14 @@
         }
         if (m.proApproved || m.annualApproved) {
           btns.push(`<button type="button" class="btn btn-outline-danger" style="padding:5px 9px; font-size:12px;" onclick="revokeMemberPro('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')">⛔ ยกเลิกสิทธิ์</button>`);
+        }
+        if (m.karaokeStatus === 'slip_submitted' || (!m.karaokeApproved && m.karaokeSlipImage)) {
+          btns.push(`<button type="button" class="btn" style="padding:5px 10px; font-size:12px; background:#db2777; border-color:#db2777; color:#fff; font-weight:700;" onclick="approveMemberKaraoke('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')" title="อนุมัติสิทธิ์โหลด KTV Live คาราโอเกะ APK (99฿)">🎤 อนุมัติคาราโอเกะ</button>`);
+          btns.push(`<button type="button" class="btn btn-danger" style="padding:5px 9px; font-size:12px;" onclick="rejectMemberKaraokeSlip('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')">❌ ปฏิเสธคาราโอเกะ</button>`);
+        } else if (!m.karaokeApproved) {
+          btns.push(`<button type="button" class="btn" style="padding:5px 9px; font-size:12px; border-color:#db2777; color:#db2777;" onclick="approveMemberKaraoke('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')" title="ให้สิทธิ์โหลด KTV Live คาราโอเกะ APK">🎤 ให้สิทธิ์คาราโอเกะ</button>`);
+        } else {
+          btns.push(`<button type="button" class="btn btn-outline-danger" style="padding:5px 9px; font-size:12px;" onclick="revokeMemberKaraoke('${escapeAttr(m.id)}', '${escapeAttr(m.email || '')}')">⛔ ยกเลิกคาราโอเกะ</button>`);
         }
 
         return `

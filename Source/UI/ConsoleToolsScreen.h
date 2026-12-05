@@ -12,14 +12,18 @@ public:
     {
         source.addItem ("Main LR", 1);
         for (int i = 0; i < 16; ++i) source.addItem ("Bus " + juce::String (i + 1), i + 2);
-        source.setSelectedId (1);
+        source.setSelectedId (1, juce::dontSendNotification);
         source.onChange = [this] { refreshSends(); };
         addAndMakeVisible (source);
         output.addItem ("Main LR", 1);
         for (int i = 0; i < 16; ++i) output.addItem ("Bus " + juce::String (i + 1), i + 2);
         for (int i = 0; i < 6; ++i) output.addItem ("Matrix " + juce::String (i + 1), i + 18);
         output.addItem ("Mono / Center", 24);
-        output.onChange = [this] { engine.getMixerParams().outputSource.set ((float) (output.getSelectedId() - 1)); };
+        output.setSelectedId (engine.getMixerParams().outputSource.getInt() + 1, juce::dontSendNotification);
+        output.onChange = [this] {
+            if (ignoreCallbacks) return;
+            engine.getMixerParams().outputSource.set ((float) (output.getSelectedId() - 1));
+        };
         addAndMakeVisible (output);
         for (int i = 0; i < 6; ++i)
         {
@@ -27,8 +31,10 @@ public:
             slider.setSliderStyle (juce::Slider::LinearVertical);
             slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 80, 24);
             slider.setRange (-90.0, 10.0, 0.1);
+            slider.setValue (-90.0, juce::dontSendNotification);
             slider.setTextValueSuffix (" dB");
             slider.onValueChange = [this, i] {
+                if (ignoreCallbacks) return;
                 auto& p = engine.getMixerParams();
                 const int bus = source.getSelectedId() - 2;
                 auto& value = bus < 0 ? p.main.matrixSends[(size_t) i] : p.buses[(size_t) bus].matrixSends[(size_t) i];
@@ -70,9 +76,9 @@ public:
         addAndMakeVisible (record); addAndMakeVisible (stop);
         exportFormat.addItem ("WAV 24-bit", 1);
         exportFormat.addItem ("MP3 320 kbps", 2);
-        exportFormat.setSelectedId (1);
+        exportFormat.setSelectedId (1, juce::dontSendNotification);
         addAndMakeVisible (exportFormat);
-        tailSeconds.setRange (0, 30, 0.5); tailSeconds.setValue (3);
+        tailSeconds.setRange (0, 30, 0.5); tailSeconds.setValue (3, juce::dontSendNotification);
         tailSeconds.setSliderStyle (juce::Slider::LinearHorizontal);
         tailSeconds.setTextBoxStyle (juce::Slider::TextBoxRight, false, 70, 24);
         tailSeconds.setTextValueSuffix (" sec");
@@ -97,6 +103,7 @@ public:
                 });
         };
         addAndMakeVisible (exportMix); addAndMakeVisible (cancelExport);
+        refreshSends();
         startTimerHz (20);
     }
 
@@ -200,10 +207,12 @@ public:
 private:
     void refreshSends()
     {
+        ignoreCallbacks = true;
         auto& p = engine.getMixerParams();
         const int bus = source.getSelectedId() - 2;
         for (int i = 0; i < 6; ++i)
             sends[(size_t)i].setValue (bus < 0 ? p.main.matrixSends[(size_t)i].get() : p.buses[(size_t)bus].matrixSends[(size_t)i].get(), juce::dontSendNotification);
+        ignoreCallbacks = false;
     }
     void timerCallback() override
     {
@@ -230,5 +239,6 @@ private:
     juce::String recordStatus = "Choose a new WAV file to begin.";
     std::unique_ptr<juce::FileChooser> chooser;
     std::array<juce::Slider, 6> sends;
+    bool ignoreCallbacks = false;
 };
 } // namespace mps

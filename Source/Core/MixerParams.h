@@ -93,10 +93,13 @@ struct ChannelParams
         faderDb.resetToDefault(); pan.resetToDefault(); mute.resetToDefault();
         solo.resetToDefault(); mainAssign.resetToDefault(); monoAssign.resetToDefault();
         phantom48v.resetToDefault(); automixGroup.resetToDefault(); automixWeightDb.resetToDefault();
+        dsp.resetToDefaults();
         for (auto& s : sends) s.resetToDefault();
         for (auto& sm : sendMutes) sm.resetToDefault();
         for (auto& st : sendTaps) st.resetToDefault();
         insertFxSlot.resetToDefault();
+        muteGroups.resetToDefault();
+        dcaGroups.resetToDefault();
     }
 };
 
@@ -106,6 +109,7 @@ struct MainParams
     Param faderDb;
     Param mute;
     Param insertFxSlot; // 0 = None, 1..8 = FX 1..8
+    ChannelDspParams dsp;
 
     MainParams()
     {
@@ -306,32 +310,75 @@ struct MixerParams
 
     void resetToDefaults()
     {
+        outputSource.resetToDefault();
+        monoFaderDb.resetToDefault();
+        monoMute.resetToDefault();
+        for (auto& enabled : automixEnabled) enabled.resetToDefault();
+        for (auto& l : channelPairLinked) l.store (false, std::memory_order_relaxed);
+        for (auto& m : muteGroupActive)   m.store (false, std::memory_order_relaxed);
+
         for (auto& c : channels) c.resetMixValues();
+        for (auto& a : auxes)
+        {
+            a.faderDb.resetToDefault();
+            a.mute.resetToDefault();
+            a.pan.resetToDefault();
+            a.solo.resetToDefault();
+            a.trimDb.resetToDefault();
+            a.polarity.resetToDefault();
+            a.phantom48v.resetToDefault();
+            a.source.resetToDefault();
+            a.mainAssign.resetToDefault();
+            a.monoAssign.resetToDefault();
+            a.dcaGroups.resetToDefault();
+            a.muteGroups.resetToDefault();
+            a.dsp.resetToDefaults();
+        }
         for (auto& r : fxReturns)
         {
             r.faderDb.resetToDefault();
             r.mute.resetToDefault();
             r.solo.resetToDefault();
             r.mainAssign.resetToDefault();
+            r.monoAssign.resetToDefault();
+            r.dcaGroups.resetToDefault();
+            r.muteGroups.resetToDefault();
+            r.dsp.resetToDefaults();
         }
         for (auto& b : buses)
         {
+            for (auto& send : b.matrixSends) send.resetToDefault();
             b.faderDb.resetToDefault();
             b.mute.resetToDefault();
+            b.pan.resetToDefault();
             b.solo.resetToDefault();
             b.mainAssign.resetToDefault();
+            b.monoAssign.resetToDefault();
             b.insertFxSlot.resetToDefault();
+            b.dcaGroups.resetToDefault();
+            b.muteGroups.resetToDefault();
+            b.dsp.resetToDefaults();
         }
         for (auto& m : matrices)
         {
             m.faderDb.resetToDefault();
             m.mute.resetToDefault();
+            m.pan.resetToDefault();
             m.solo.resetToDefault();
+            m.polarity.resetToDefault();
             m.insertFxSlot.resetToDefault();
+            m.dsp.resetToDefaults();
         }
+        for (auto& d : dcas)
+        {
+            d.faderDb.resetToDefault();
+            d.mute.resetToDefault();
+        }
+        for (auto& send : main.matrixSends) send.resetToDefault();
         main.faderDb.resetToDefault();
         main.mute.resetToDefault();
         main.insertFxSlot.resetToDefault();
+        main.dsp.resetToDefaults();
 
         fxSlots[0].setDefaultsForType (FxType::HallReverb);
         fxSlots[1].setDefaultsForType (FxType::RichPlateReverb);
@@ -341,6 +388,13 @@ struct MixerParams
         fxSlots[5].setDefaultsForType (FxType::StereoXtecEQ1);
         fxSlots[6].setDefaultsForType (FxType::StereoLeisureCompressor);
         fxSlots[7].setDefaultsForType (FxType::MsFairCompressor);
+        for (int i = 0; i < 4; ++i)
+        {
+            fxSlots[(size_t) i].insertMode.setBool (false);
+            fxSlots[(size_t) i].bypass.setBool (false);
+            fxSlots[(size_t) i].insertTargets[0].set ((float) (113 + i));
+            fxSlots[(size_t) i].insertTargets[1].set ((float) (113 + i));
+        }
         for (int i = 4; i < 8; ++i)
         {
             fxSlots[(size_t) i].insertMode.setBool (true);
@@ -407,6 +461,7 @@ struct MixerMeters
     std::array<ChannelMeters, 16> busDetails;
     std::array<ChannelMeters, 6> matrixDetails;
     MainMeters main;
+    ChannelMeters mainDetail;
     std::array<AtomicPeak, 8> fxReturns;
     std::array<ChannelMeters, 8> fxReturnDetails;
     std::array<AtomicPeak, 16> buses;

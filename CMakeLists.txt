@@ -156,6 +156,8 @@ juce_add_gui_app(MixPracticeStudio
         <string>public.app-category.music</string>
         <key>UIFileSharingEnabled</key>
         <true/>
+        <key>UIRequiresFullScreen</key>
+        <true/>
         <key>LSSupportsOpeningDocumentsInPlace</key>
         <true/>
         <key>NSMicrophoneUsageDescription</key>
@@ -194,7 +196,7 @@ endif()
 # JUCE's Android Java bootstrap loads this library by its fixed name.
 if(ANDROID)
     set_target_properties(MixPracticeStudio PROPERTIES OUTPUT_NAME juce_jni)
-    set_target_properties(MixPracticeStudio PROPERTIES JUCE_VERSION "1.0.3")
+    set_target_properties(MixPracticeStudio PROPERTIES JUCE_VERSION "1.0.5")
     target_link_options(MixPracticeStudio PRIVATE "-Wl,-z,max-page-size=16384")
     # JUCE's Android Activity calls these native callbacks from onResume/onNewIntent.
     target_compile_definitions(MixPracticeStudio PRIVATE
@@ -227,6 +229,8 @@ juce_add_gui_app(MixPracticeStudioPro
         <key>LSApplicationCategoryType</key>
         <string>public.app-category.music</string>
         <key>UIFileSharingEnabled</key>
+        <true/>
+        <key>UIRequiresFullScreen</key>
         <true/>
         <key>LSSupportsOpeningDocumentsInPlace</key>
         <true/>

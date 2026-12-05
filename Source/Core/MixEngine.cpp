@@ -77,6 +77,7 @@ void MixEngine::prepare (double sr, int maxBlockSize)
     for (auto& dsp : busDsp) dsp.prepare (sampleRate);
     for (auto& dsp : matrixDsp) dsp.prepare (sampleRate);
     for (auto& dsp : fxReturnDsp) dsp.prepare (sampleRate);
+    mainDsp.prepare (sampleRate);
     for (auto& tap : sendTapBuffers) tap.assign ((size_t) maxBlock, 0.0f);
     for (int i = 0; i < 16; ++i)
     {
@@ -145,11 +146,12 @@ void MixEngine::initRtaFilters (double sr) noexcept
 
 void MixEngine::processRta (const float* l, const float* r, int width, int n, int ch) noexcept
 {
-    if (ch < 0 || ch >= kMaxInputChannels + 30 || n <= 0) return;
+    if (ch < 0 || ch >= kMaxInputChannels + 31 || n <= 0) return;
     auto& cm = ch < kMaxInputChannels ? meters.channels[(size_t) ch]
              : ch < kMaxInputChannels + 16 ? meters.busDetails[(size_t) (ch - kMaxInputChannels)]
              : ch < kMaxInputChannels + 22 ? meters.matrixDetails[(size_t) (ch - kMaxInputChannels - 16)]
-             : meters.fxReturnDetails[(size_t) (ch - kMaxInputChannels - 22)];
+             : ch < kMaxInputChannels + 30 ? meters.fxReturnDetails[(size_t) (ch - kMaxInputChannels - 22)]
+             : meters.mainDetail;
     if (activeRtaTarget != ch)
     {
         for (auto& filter : rtaFilters) filter.reset();
@@ -1045,15 +1047,23 @@ void MixEngine::process (const float* const* slotData, const int* slotChannels,
         }
     }
 
-    // ---- Main Bus Insert FX (Slots 1..8)
+    // ---- Main LR Bus DSP (EQ, Dynamics, RTA) & Insert FX (Slots 1..8)
+    mainDsp.process (sumL.data(), sumR.data(), 2, n, params.main.dsp, meters.mainDetail.dsp);
+    if (rtaChannel.load (std::memory_order_relaxed) == kMaxInputChannels + 30)
+        processRta (sumL.data(), sumR.data(), 2, n, kMaxInputChannels + 30);
+
     const int mainInsSlot = params.main.insertFxSlot.getInt();
     if (mainInsSlot >= 1 && mainInsSlot <= 8)
     {
         auto& insSlotParams = params.fxSlots[(size_t) (mainInsSlot - 1)];
-        fxRack.processSlot (mainInsSlot - 1, sumL.data(), sumR.data(),
-                            insBufL.data(), insBufR.data(), n, insSlotParams);
-        std::memcpy (sumL.data(), insBufL.data(), sizeof (float) * (size_t) n);
-        std::memcpy (sumR.data(), insBufR.data(), sizeof (float) * (size_t) n);
+        const bool isIns = (mainInsSlot >= 5) || insSlotParams.insertMode.getBool();
+        if (isIns && ! insSlotParams.bypass.getBool())
+        {
+            fxRack.processSlot (mainInsSlot - 1, sumL.data(), sumR.data(),
+                                insBufL.data(), insBufR.data(), n, insSlotParams);
+            std::memcpy (sumL.data(), insBufL.data(), sizeof (float) * (size_t) n);
+            std::memcpy (sumR.data(), insBufR.data(), sizeof (float) * (size_t) n);
+        }
     }
 
     // ---- Process Matrices 1..6 (Fed from Main LR and Buses, with Insert FX and metering)

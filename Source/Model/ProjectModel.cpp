@@ -1059,7 +1059,8 @@ juce::Result ProjectModel::loadX32SceneText (const juce::String& scnText)
                     else if (tokens[1] == "ON")
                         cp.sendMutes[(size_t) busIdx].setBool (false);
 
-                    cp.sends[(size_t) busIdx].set (parseX32Db (tokens[2]));
+                    const float sendDb = parseX32Db (tokens[2]);
+                    cp.sends[(size_t) busIdx].set (sendDb);
 
                     // Check for tap point token
                     for (int k = 3; k < tokens.size(); ++k)
@@ -1078,17 +1079,29 @@ juce::Result ProjectModel::loadX32SceneText (const juce::String& scnText)
                             const int pairIdx = busIdx / 2;
                             if (pairIdx >= 0 && pairIdx < 8)
                                 cp.sendTaps[(size_t) pairIdx].set ((float) tapIdx);
+                            // On X32 scenes, GRP sends with -oo level are unassigned and must not send unity gain.
+                            if (tapIdx == 5 && sendDb <= -89.0f)
+                                cp.sendMutes[(size_t) busIdx].setBool (true);
                             break;
                         }
                     }
                 }
             }
         }
-        // 2. Main LR Output: /main/st
-        else if (addr.startsWith ("/main/st/mix") && tokens.size() >= 3)
+        // 2. Main LR Output: /main/st/mix and Matrix sends /main/st/mix/01..06
+        else if (addr == "/main/st/mix" && tokens.size() >= 3)
         {
             params.main.mute.setBool (tokens[1] == "OFF");
             params.main.faderDb.set (parseX32Db (tokens[2]));
+        }
+        else if (addr.startsWith ("/main/st/mix/") && tokens.size() >= 3)
+        {
+            const int mtxIdx = addr.substring (13).getIntValue() - 1;
+            if (mtxIdx >= 0 && mtxIdx < 6)
+            {
+                const float db = (tokens[1] == "OFF") ? -90.0f : parseX32Db (tokens[2]);
+                params.main.matrixSends[(size_t) mtxIdx].set (db);
+            }
         }
         // 3. Mix Buses: /bus/01..16
         else if (addr.startsWith ("/bus/"))
@@ -1097,11 +1110,32 @@ juce::Result ProjectModel::loadX32SceneText (const juce::String& scnText)
             const int b = busNum - 1;
             if (b >= 0 && b < 16)
             {
-                if (addr.endsWith ("/mix") && tokens.size() >= 3)
+                const auto sub = addr.substring (7);
+                if (sub == "/mix" && tokens.size() >= 3)
                 {
                     params.buses[(size_t) b].mute.setBool (tokens[1] == "OFF");
                     params.buses[(size_t) b].faderDb.set (parseX32Db (tokens[2]));
                 }
+                else if (sub.startsWith ("/mix/") && tokens.size() >= 3)
+                {
+                    const int mtxIdx = sub.substring (5).getIntValue() - 1;
+                    if (mtxIdx >= 0 && mtxIdx < 6)
+                    {
+                        const float db = (tokens[1] == "OFF") ? -90.0f : parseX32Db (tokens[2]);
+                        params.buses[(size_t) b].matrixSends[(size_t) mtxIdx].set (db);
+                    }
+                }
+            }
+        }
+        // 3b. Matrices: /mtx/01..06
+        else if (addr.startsWith ("/mtx/"))
+        {
+            const int mtxNum = addr.substring (5, 7).getIntValue();
+            const int m = mtxNum - 1;
+            if (m >= 0 && m < 6 && addr.endsWith ("/mix") && tokens.size() >= 3)
+            {
+                params.matrices[(size_t) m].mute.setBool (tokens[1] == "OFF");
+                params.matrices[(size_t) m].faderDb.set (parseX32Db (tokens[2]));
             }
         }
         // 4. FX Returns: /fxrtn/01..08

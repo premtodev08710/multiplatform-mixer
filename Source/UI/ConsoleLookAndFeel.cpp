@@ -220,9 +220,14 @@ void ConsoleLookAndFeel::drawButtonText (juce::Graphics& g, juce::TextButton& bu
 }
 
 void ConsoleLookAndFeel::drawLinearSlider (juce::Graphics& g, int x, int y, int width, int height,
-                                           float sliderPos, float /*minSliderPos*/, float /*maxSliderPos*/,
-                                           const juce::Slider::SliderStyle style, juce::Slider& /*slider*/)
+                                           float sliderPos, float minSliderPos, float maxSliderPos,
+                                           const juce::Slider::SliderStyle style, juce::Slider& slider)
 {
+    if (style != juce::Slider::LinearVertical)
+    {
+        juce::LookAndFeel_V4::drawLinearSlider (g, x, y, width, height, sliderPos, minSliderPos, maxSliderPos, style, slider);
+        return;
+    }
     if (style == juce::Slider::LinearVertical)
     {
         // Fader track slot

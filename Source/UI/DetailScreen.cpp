@@ -295,7 +295,7 @@ void DetailScreen::setupConfigTab()
     mainFader.setSliderStyle (juce::Slider::LinearVertical);
     mainFader.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
     mainFader.setRange (0.0, 1.0, 0.001);
-    mainFader.setValue (faderDbToPos (0.0f));
+    mainFader.setValue (faderDbToPos (0.0f), juce::dontSendNotification);
     mainFader.addListener (this);
     addChildComponent (mainFader);
 
@@ -830,6 +830,8 @@ ChannelDspParams* DetailScreen::getCurrentDspParams()
             return &mp.buses[(size_t) std::clamp (currentStripIndex, 0, 15)].dsp;
         case ChannelStripComponent::StripType::Matrix:
             return &mp.matrices[(size_t) std::clamp (currentStripIndex, 0, 5)].dsp;
+        case ChannelStripComponent::StripType::Master:
+            return &mp.main.dsp;
         default:
             return nullptr;
     }
@@ -889,6 +891,7 @@ void DetailScreen::setFaderForCurrentStrip (float db)
         case ChannelStripComponent::StripType::FxReturn:     mp.fxReturns[(size_t) currentStripIndex].faderDb.set (db); break;
         case ChannelStripComponent::StripType::Bus:          mp.buses[(size_t) currentStripIndex].faderDb.set (db); break;
         case ChannelStripComponent::StripType::Matrix:       mp.matrices[(size_t) currentStripIndex].faderDb.set (db); break;
+        case ChannelStripComponent::StripType::Master:       mp.main.faderDb.set (db); break;
         default: break;
     }
 }
@@ -903,6 +906,7 @@ float DetailScreen::getFaderForCurrentStrip() const noexcept
         case ChannelStripComponent::StripType::FxReturn:     return mp.fxReturns[(size_t) currentStripIndex].faderDb.get();
         case ChannelStripComponent::StripType::Bus:          return mp.buses[(size_t) currentStripIndex].faderDb.get();
         case ChannelStripComponent::StripType::Matrix:       return mp.matrices[(size_t) currentStripIndex].faderDb.get();
+        case ChannelStripComponent::StripType::Master:       return mp.main.faderDb.get();
         default: return 0.0f;
     }
 }
@@ -917,6 +921,7 @@ bool DetailScreen::getMuteForCurrentStrip() const noexcept
         case ChannelStripComponent::StripType::FxReturn:     return mp.fxReturns[(size_t) currentStripIndex].mute.getBool();
         case ChannelStripComponent::StripType::Bus:          return mp.buses[(size_t) currentStripIndex].mute.getBool();
         case ChannelStripComponent::StripType::Matrix:       return mp.matrices[(size_t) currentStripIndex].mute.getBool();
+        case ChannelStripComponent::StripType::Master:       return mp.main.mute.getBool();
         default: return false;
     }
 }
@@ -931,6 +936,7 @@ void DetailScreen::setMuteForCurrentStrip (bool m)
         case ChannelStripComponent::StripType::FxReturn:     mp.fxReturns[(size_t) currentStripIndex].mute.setBool (m); break;
         case ChannelStripComponent::StripType::Bus:          mp.buses[(size_t) currentStripIndex].mute.setBool (m); break;
         case ChannelStripComponent::StripType::Matrix:       mp.matrices[(size_t) currentStripIndex].mute.setBool (m); break;
+        case ChannelStripComponent::StripType::Master:       mp.main.mute.setBool (m); break;
         default: break;
     }
 }
@@ -1157,6 +1163,7 @@ void DetailScreen::setSelectedStrip (ChannelStripComponent::StripType type, int 
             bankSelectorBar.setSelectedBank (clamped < 8 ? BankSelectorBar::BankBus1_8 : BankSelectorBar::BankBus9_16, false);
             break;
         case ChannelStripComponent::StripType::Matrix:
+        case ChannelStripComponent::StripType::Master:
             bankSelectorBar.setSelectedBank (BankSelectorBar::BankMtxMain, false);
             break;
         case ChannelStripComponent::StripType::Dca:
@@ -1184,6 +1191,9 @@ void DetailScreen::setSelectedStrip (ChannelStripComponent::StripType type, int 
         case ChannelStripComponent::StripType::Matrix:
             signalFlow.setStripMode (SignalFlowDiagram::StripMode::Matrix);
             break;
+        case ChannelStripComponent::StripType::Master:
+            signalFlow.setStripMode (SignalFlowDiagram::StripMode::Master);
+            break;
         default:
             signalFlow.setStripMode (SignalFlowDiagram::StripMode::Input);
             break;
@@ -1194,7 +1204,8 @@ void DetailScreen::setSelectedStrip (ChannelStripComponent::StripType type, int 
         type == ChannelStripComponent::StripType::InputChannel ? clamped :
         type == ChannelStripComponent::StripType::Bus ? (int) kMaxInputChannels + clamped :
         type == ChannelStripComponent::StripType::Matrix ? (int) kMaxInputChannels + 16 + clamped :
-        type == ChannelStripComponent::StripType::FxReturn ? (int) kMaxInputChannels + 22 + clamped : -1);
+        type == ChannelStripComponent::StripType::FxReturn ? (int) kMaxInputChannels + 22 + clamped :
+        type == ChannelStripComponent::StripType::Master ? (int) kMaxInputChannels + 30 : -1);
     eqGraph.setRtaEnabled (false);
     eqGraph.setRtaEnabled (eqRtaButton.getToggleState());
     compGrMeter.setReductionDb (0.0f);
@@ -1230,6 +1241,11 @@ void DetailScreen::setSelectedStrip (ChannelStripComponent::StripType type, int 
     {
         auto& cm = mm.matrices[(size_t) clamped];
         channelMeter.setMeters (&cm, nullptr, nullptr);
+        preampMeter.setMeters (nullptr, nullptr, nullptr);
+    }
+    else if (type == ChannelStripComponent::StripType::Master)
+    {
+        channelMeter.setMeters (&mm.main.l, &mm.main.r, &mm.main.clip);
         preampMeter.setMeters (nullptr, nullptr, nullptr);
     }
     else
@@ -1319,6 +1335,15 @@ void DetailScreen::refreshFromModel()
         linkButton.setToggleState (false, juce::dontSendNotification);
         nameEditor.setText (mName, false);
     }
+    else if (currentStripType == ChannelStripComponent::StripType::Master)
+    {
+        scribbleName.setText ("MainLR", juce::dontSendNotification);
+        scribbleName.setColour (juce::Label::backgroundColourId, juce::Colour (0xffe53935));
+        scribbleName.setColour (juce::Label::textColourId, juce::Colours::white);
+        channelNumLabel.setText ("LR", juce::dontSendNotification);
+        linkButton.setToggleState (false, juce::dontSendNotification);
+        nameEditor.setText ("MainLR", false);
+    }
 
     panIndicator.setPan (getPanForCurrentStrip(), juce::dontSendNotification);
     const float db = getFaderForCurrentStrip();
@@ -1391,6 +1416,17 @@ void DetailScreen::refreshFromModel()
         {
             sendBusBadges[i].setBus (i + 1, "Matrix " + juce::String (i + 1), false);
             const float db = bus.matrixSends[(size_t) i].get();
+            sendFaders[i].setValue (faderDbToPos (db), juce::dontSendNotification);
+            sendValueLabels[i].setText (db <= -89.0f ? "-oo" : juce::String (db, 1), juce::dontSendNotification);
+        }
+    }
+    else if (currentStripType == ChannelStripComponent::StripType::Master)
+    {
+        auto& mp = engine.getMixerParams().main;
+        for (int i = 0; i < 6; ++i)
+        {
+            sendBusBadges[i].setBus (i + 1, "Matrix " + juce::String (i + 1), false);
+            const float db = mp.matrixSends[(size_t) i].get();
             sendFaders[i].setValue (faderDbToPos (db), juce::dontSendNotification);
             sendValueLabels[i].setText (db <= -89.0f ? "-oo" : juce::String (db, 1), juce::dontSendNotification);
         }
@@ -1484,6 +1520,8 @@ void DetailScreen::refreshLiveMeters()
             dspMeters = &mm.busDetails[(size_t) currentStripIndex].dsp;
         else if (currentStripType == ChannelStripComponent::StripType::Matrix)
             dspMeters = &mm.matrixDetails[(size_t) currentStripIndex].dsp;
+        else if (currentStripType == ChannelStripComponent::StripType::Master)
+            dspMeters = &mm.mainDetail.dsp;
         compGrMeter.setReductionDb (dspMeters ? dspMeters->compGainReductionDb.load (std::memory_order_relaxed) : 0.0f);
         if (auto* dsp = getCurrentDspParams())
             compGraph.setCompParams (dsp->compThreshDb.get(), dsp->compRatio.get(), dsp->compKneeDb.get());
@@ -1501,6 +1539,8 @@ void DetailScreen::refreshLiveMeters()
                 cm = &mm.matrixDetails[(size_t) currentStripIndex];
             else if (currentStripType == ChannelStripComponent::StripType::FxReturn)
                 cm = &mm.fxReturnDetails[(size_t) currentStripIndex];
+            else if (currentStripType == ChannelStripComponent::StripType::Master)
+                cm = &mm.mainDetail;
             float bands[InteractiveEqGraph::kNumRtaBands];
             for (int i = 0; i < InteractiveEqGraph::kNumRtaBands; ++i)
                 bands[i] = cm ? std::clamp (gainToDb (cm->rtaBands[(size_t) i].read()), -60.0f, 15.0f) : -60.0f;
@@ -1511,15 +1551,17 @@ void DetailScreen::refreshLiveMeters()
 
 void DetailScreen::updateTabVisibility()
 {
-    const bool isInput = (currentStripType == ChannelStripComponent::StripType::InputChannel);
-    const bool isAux   = (currentStripType == ChannelStripComponent::StripType::Aux);
-    const bool isFx    = (currentStripType == ChannelStripComponent::StripType::FxReturn);
-    const bool isBus   = (currentStripType == ChannelStripComponent::StripType::Bus);
-    const bool isMtx   = (currentStripType == ChannelStripComponent::StripType::Matrix);
+    const bool isInput  = (currentStripType == ChannelStripComponent::StripType::InputChannel);
+    const bool isAux    = (currentStripType == ChannelStripComponent::StripType::Aux);
+    const bool isFx     = (currentStripType == ChannelStripComponent::StripType::FxReturn);
+    const bool isBus    = (currentStripType == ChannelStripComponent::StripType::Bus);
+    const bool isMtx    = (currentStripType == ChannelStripComponent::StripType::Matrix);
+    const bool isMaster = (currentStripType == ChannelStripComponent::StripType::Master);
+    juce::ignoreUnused (isFx);
 
-    const bool gateAvail = isInput;
-    const bool dynAvail  = (isInput || isBus || isMtx);
-    const bool sendsAvail = isInput || isBus;
+    const bool gateAvail  = isInput;
+    const bool dynAvail   = (isInput || isBus || isMtx || isMaster);
+    const bool sendsAvail = (isInput || isBus || isMaster);
 
     tabButtons[TabGate].setEnabled (gateAvail);
     tabButtons[TabDyn].setEnabled (dynAvail);
@@ -1540,7 +1582,7 @@ void DetailScreen::updateTabVisibility()
     sourceButton.setVisible (isCfg && (isInput || isAux));
 
     // Preamp controls:
-    linkButton.setVisible (isCfg);
+    linkButton.setVisible (isCfg && ! isMaster);
     phaseButton.setVisible (isCfg && (isInput || isAux || isMtx));
     gainDial.setVisible (isCfg && (isInput || isAux));
     preampMeter.setVisible (isCfg && (isInput || isAux));
@@ -1551,12 +1593,12 @@ void DetailScreen::updateTabVisibility()
     lowCutButton.setVisible (isCfg && isInput);
 
     // Insert & utils:
-    insertButton.setVisible (isCfg && (isInput || isBus || isMtx));
+    insertButton.setVisible (isCfg && (isInput || isBus || isMtx || isMaster));
     copyButton.setVisible (isCfg);
     pasteButton.setVisible (isCfg);
 
-    // DCA & Mute groups: visible for all except Matrix
-    const bool showDca = isCfg && ! isMtx;
+    // DCA & Mute groups: visible for all except Matrix and Master
+    const bool showDca = isCfg && ! isMtx && ! isMaster;
     for (auto& b : dcaButtons) b.setVisible (showDca);
     for (auto& b : muteGroupButtons) b.setVisible (showDca);
 
@@ -1567,13 +1609,14 @@ void DetailScreen::updateTabVisibility()
     weightingDial.setVisible (isCfg && isInput);
 
     // Main LR section:
-    // For Matrix: NO main LR, NO mono/c, NO main fader. Only Mute & Solo!
-    mainBusHeaderButton.setVisible (isCfg && ! isMtx);
-    mainLrButton.setVisible (isCfg && ! isMtx);
-    monoCenterButton.setVisible (isCfg && ! isMtx);
-    mainFader.setVisible (isCfg && ! isMtx);
+    // For Matrix & Master: NO main LR assign, NO mono/c, NO secondary main fader.
+    const bool showMainCard = isCfg && ! isMtx && ! isMaster;
+    mainBusHeaderButton.setVisible (showMainCard);
+    mainLrButton.setVisible (showMainCard);
+    monoCenterButton.setVisible (showMainCard);
+    mainFader.setVisible (showMainCard);
     mainMuteButton.setVisible (isCfg);
-    mainSoloButton.setVisible (isCfg);
+    mainSoloButton.setVisible (isCfg && ! isMaster);
 
     const bool isGate = (currentTab == TabGate);
     gateGraph.setVisible (isGate);
@@ -1633,7 +1676,7 @@ void DetailScreen::updateTabVisibility()
     const bool isSends = (currentTab == TabSends);
     for (int i = 0; i < 16; ++i)
     {
-        const bool visible = isSends && (isInput || (isBus && i < 6));
+        const bool visible = isSends && (isInput || ((isBus || isMaster) && i < 6));
         sendBusBadges[i].setVisible (visible);
         sendValueLabels[i].setVisible (visible);
         sendFaders[i].setVisible (visible);
@@ -1669,13 +1712,17 @@ void DetailScreen::buttonClicked (juce::Button* b)
 
     if (b == &prevChannelButton)
     {
-        if (currentStripIndex > 0)
+        if (currentStripType == ChannelStripComponent::StripType::Master)
+            setSelectedStrip (ChannelStripComponent::StripType::Matrix, 5);
+        else if (currentStripIndex > 0)
             setSelectedStrip (currentStripType, currentStripIndex - 1);
         return;
     }
     if (b == &nextChannelButton)
     {
-        if (currentStripIndex < getMaxStripIndex (currentStripType) - 1)
+        if (currentStripType == ChannelStripComponent::StripType::Matrix && currentStripIndex == 5)
+            setSelectedStrip (ChannelStripComponent::StripType::Master, 0);
+        else if (currentStripIndex < getMaxStripIndex (currentStripType) - 1)
             setSelectedStrip (currentStripType, currentStripIndex + 1);
         return;
     }
@@ -1973,6 +2020,19 @@ void DetailScreen::buttonClicked (juce::Button* b)
                             const char* btnNames[6] = { "IN/LOW CUT", "PRE EQ", "POST EQ", "PRE FADER", "POST FADER", "GROUP" };
                             auto& ch2 = engine.getMixerParams().channels[(size_t) currentStripIndex];
                             ch2.sendTaps[(size_t) t].set ((float) newMode);
+                            // In GROUP mode, keep buses whose send faders are at -oo muted so they don't blast unity uninvited.
+                            if (newMode == 5)
+                            {
+                                for (int offset = 0; offset < 2; ++offset)
+                                {
+                                    const size_t bIdx = (size_t) (t * 2 + offset);
+                                    if (ch2.sends[bIdx].get() <= -89.0f)
+                                    {
+                                        ch2.sendMutes[bIdx].setBool (true);
+                                        sendMuteButtons[bIdx].setToggleState (true, juce::dontSendNotification);
+                                    }
+                                }
+                            }
                             sendTapButtons[t].setButtonText (btnNames[newMode]);
                         }
                     });
@@ -1995,12 +2055,23 @@ void DetailScreen::sliderValueChanged (juce::Slider* s)
                 const float db = faderPosToDb ((float) sendFaders[i].getValue());
                 auto& ch = engine.getMixerParams().channels[(size_t) currentStripIndex];
                 ch.sends[(size_t) i].set (db);
+                if (engine.getMixerParams().isChannelLinked (currentStripIndex))
+                {
+                    const int otherCh = engine.getMixerParams().getLinkedChannel (currentStripIndex);
+                    engine.getMixerParams().channels[(size_t) otherCh].sends[(size_t) i].set (db);
+                }
                 sendValueLabels[i].setText (db <= -89.0f ? "-oo" : juce::String (db, 1), juce::dontSendNotification);
             }
             else if (currentStripType == ChannelStripComponent::StripType::Bus && i < 6)
             {
                 const float db = faderPosToDb ((float) sendFaders[i].getValue());
                 engine.getMixerParams().buses[(size_t) currentStripIndex].matrixSends[(size_t) i].set (db);
+                sendValueLabels[i].setText (db <= -89.0f ? "-oo" : juce::String (db, 1), juce::dontSendNotification);
+            }
+            else if (currentStripType == ChannelStripComponent::StripType::Master && i < 6)
+            {
+                const float db = faderPosToDb ((float) sendFaders[i].getValue());
+                engine.getMixerParams().main.matrixSends[(size_t) i].set (db);
                 sendValueLabels[i].setText (db <= -89.0f ? "-oo" : juce::String (db, 1), juce::dontSendNotification);
             }
             return;
@@ -2039,8 +2110,10 @@ DetailScreen::ConfigLayout DetailScreen::computeConfigLayout() const
 
     layout.cardRect = juce::Rectangle<int> (contentX, contentY, contentW, contentH).reduced (3);
 
-    const bool isInput = (currentStripType == ChannelStripComponent::StripType::InputChannel);
-    const bool isMtx   = (currentStripType == ChannelStripComponent::StripType::Matrix);
+    const bool isInput  = (currentStripType == ChannelStripComponent::StripType::InputChannel);
+    const bool isMtx    = (currentStripType == ChannelStripComponent::StripType::Matrix);
+    const bool isMaster = (currentStripType == ChannelStripComponent::StripType::Master);
+    const bool noMainBox = (isMtx || isMaster);
 
     const int pad = 8;
     const int cardX = layout.cardRect.getX() + pad;
@@ -2048,8 +2121,8 @@ DetailScreen::ConfigLayout DetailScreen::computeConfigLayout() const
     const int availW = layout.cardRect.getWidth() - 2 * pad;
     const int availH = layout.cardRect.getHeight() - 2 * pad;
 
-    const int mainBoxW = isMtx ? 0 : std::clamp ((int) (availW * 0.155f), 125, 155);
-    const int leftAreaW = isMtx ? availW : (availW - mainBoxW - pad);
+    const int mainBoxW = noMainBox ? 0 : std::clamp ((int) (availW * 0.155f), 125, 155);
+    const int leftAreaW = noMainBox ? availW : (availW - mainBoxW - pad);
 
     // Row 1: Flow Box
     const int flowH = std::clamp ((int) (availH * 0.23f), 52, 64);
@@ -2068,7 +2141,7 @@ DetailScreen::ConfigLayout DetailScreen::computeConfigLayout() const
 
     layout.preampBox = juce::Rectangle<int> (cardX, paramY, preampW, paramH);
 
-    if (! isMtx)
+    if (! noMainBox)
     {
         if (isInput)
         {
@@ -2091,10 +2164,10 @@ DetailScreen::ConfigLayout DetailScreen::computeConfigLayout() const
     }
 
     const int utilsX = cardX + preampW + pad + (layout.dcaBox.isEmpty() ? 0 : (dcaAutoW + pad));
-    const int actualUtilsW = isMtx ? (leftAreaW - (utilsX - cardX)) : utilsW;
+    const int actualUtilsW = noMainBox ? (leftAreaW - (utilsX - cardX)) : utilsW;
     layout.utilsBox = juce::Rectangle<int> (utilsX, paramY, actualUtilsW, paramH);
 
-    if (! isMtx)
+    if (! noMainBox)
         layout.mainBox = juce::Rectangle<int> (layout.cardRect.getRight() - pad - mainBoxW, cardY, mainBoxW, availH);
     else
         layout.mainBox = {};
@@ -2139,11 +2212,12 @@ void DetailScreen::paint (juce::Graphics& g)
     // 3. Tab-Specific Card Dividers / Box Outlines
     if (currentTab == TabConfig)
     {
-        const bool isInput = (currentStripType == ChannelStripComponent::StripType::InputChannel);
-        const bool isAux   = (currentStripType == ChannelStripComponent::StripType::Aux);
-        const bool isFx    = (currentStripType == ChannelStripComponent::StripType::FxReturn);
-        const bool isBus   = (currentStripType == ChannelStripComponent::StripType::Bus);
-        const bool isMtx   = (currentStripType == ChannelStripComponent::StripType::Matrix);
+        const bool isInput  = (currentStripType == ChannelStripComponent::StripType::InputChannel);
+        const bool isAux    = (currentStripType == ChannelStripComponent::StripType::Aux);
+        const bool isFx     = (currentStripType == ChannelStripComponent::StripType::FxReturn);
+        const bool isBus    = (currentStripType == ChannelStripComponent::StripType::Bus);
+        const bool isMtx    = (currentStripType == ChannelStripComponent::StripType::Matrix);
+        const bool isMaster = (currentStripType == ChannelStripComponent::StripType::Master);
 
         const auto l = cfgLayout;
 
@@ -2158,7 +2232,8 @@ void DetailScreen::paint (juce::Graphics& g)
         const char* flowTitle = isInput ? "SIGNAL FLOW & INPUT PATCH" :
                                 (isAux ? "AUX SIGNAL FLOW" :
                                 (isFx ? "FX RETURN SIGNAL FLOW" :
-                                (isBus ? "MIX BUS SIGNAL FLOW" : "MATRIX SIGNAL FLOW")));
+                                (isBus ? "MIX BUS SIGNAL FLOW" :
+                                (isMaster ? "MAIN LR SIGNAL FLOW" : "MATRIX SIGNAL FLOW"))));
         g.drawText (flowTitle, l.flowBox.getX() + 10, l.flowBox.getY() + 4, 200, 14, juce::Justification::centredLeft);
 
         if (isInput)
@@ -2179,8 +2254,17 @@ void DetailScreen::paint (juce::Graphics& g)
         const char* preampTitle = isInput ? "PREAMP / GAIN & FILTERS" :
                                   (isAux ? "PREAMP / GAIN" :
                                   (isFx ? "FX RETURN CONFIG" :
-                                  (isBus ? "MIX BUS CONFIG" : "MATRIX CONFIG")));
+                                  (isBus ? "MIX BUS CONFIG" :
+                                  (isMaster ? "MAIN LR STEREO BUS" : "MATRIX CONFIG"))));
         g.drawText (preampTitle, l.preampBox.getX() + 10, l.preampBox.getY() + 6, 200, 14, juce::Justification::centredLeft);
+
+        if (isMaster)
+        {
+            g.setFont (juce::FontOptions (11.0f));
+            g.setColour (juce::Colour (0xff8a94a2));
+            g.drawFittedText ("Stereo Main Output Bus (EQ, Compressor, Insert FX & Matrix 1-6 Sends)",
+                              l.preampBox.reduced (12, 28), juce::Justification::topLeft, 3);
+        }
 
         // 3. DCA Box
         if (! l.dcaBox.isEmpty())
@@ -2221,12 +2305,12 @@ void DetailScreen::paint (juce::Graphics& g)
 
         g.setFont (juce::FontOptions (9.5f, juce::Font::bold));
         g.setColour (juce::Colour (0xffb0bec5));
-        const char* utilsTitle = (isInput || isBus || isMtx) ? "INSERT / UTILS" : "UTILS";
+        const char* utilsTitle = (isInput || isBus || isMtx || isMaster) ? "INSERT / UTILS" : "UTILS";
         g.drawText (utilsTitle, l.utilsBox.getX(), l.utilsBox.getY() + 5, l.utilsBox.getWidth(), 14, juce::Justification::centred);
 
         g.setFont (juce::FontOptions (8.0f, juce::Font::bold));
         g.setColour (juce::Colour (0xff788494));
-        if (isInput || isBus || isMtx)
+        if (isInput || isBus || isMtx || isMaster)
             g.drawText ("INSERT POINT", l.utilsBox.getX() + 4, l.utilsBox.getY() + 50, l.utilsBox.getWidth() - 8, 12, juce::Justification::centred);
 
         // 6. Main Box on Right
@@ -2339,7 +2423,8 @@ void DetailScreen::paint (juce::Graphics& g)
     }
     else if (currentTab == TabSends)
     {
-        const int numCols = currentStripType == ChannelStripComponent::StripType::Bus ? 6 : 16;
+        const int numCols = (currentStripType == ChannelStripComponent::StripType::Bus
+                          || currentStripType == ChannelStripComponent::StripType::Master) ? 6 : 16;
         const float faderTopY = (float) sendFaders[0].getY() + 8.0f;
         const float faderBottomY = (float) sendFaders[0].getBottom() - 8.0f;
         const float faderRangeH = std::max (10.0f, faderBottomY - faderTopY);
@@ -2570,8 +2655,10 @@ void DetailScreen::resized()
         const int uX = utilsBox.getX();
         const int uY = utilsBox.getY();
         const int uW = utilsBox.getWidth();
+        const bool isBus    = (currentStripType == ChannelStripComponent::StripType::Bus);
+        const bool isMaster = (currentStripType == ChannelStripComponent::StripType::Master);
         insertButton.setBounds (uX + 8, uY + 22, uW - 16, 26);
-        const int clipY = isInput || isMtx ? 74 : 26;
+        const int clipY = (isInput || isBus || isMtx || isMaster) ? 74 : 26;
         copyButton.setBounds (uX + 8, uY + clipY, uW - 16, 24);
         pasteButton.setBounds (uX + 8, copyButton.getBottom() + 4, uW - 16, 24);
 
@@ -2593,9 +2680,9 @@ void DetailScreen::resized()
         }
         else
         {
-            // Matrix: Mute and Solo at the bottom right corner
+            // Matrix / Master: Mute (and Solo for Matrix) at bottom right corner
             const int btnW = 66;
-            mainMuteButton.setBounds (cfgLayout.cardRect.getRight() - 150, cfgLayout.cardRect.getBottom() - 36, btnW, 28);
+            mainMuteButton.setBounds (cfgLayout.cardRect.getRight() - (isMaster ? 76 : 150), cfgLayout.cardRect.getBottom() - 36, btnW, 28);
             mainSoloButton.setBounds (cfgLayout.cardRect.getRight() - 76, cfgLayout.cardRect.getBottom() - 36, btnW, 28);
         }
     }
@@ -2764,9 +2851,10 @@ void DetailScreen::resized()
     }
     else if (currentTab == TabSends)
     {
-        const int numCols = currentStripType == ChannelStripComponent::StripType::Bus ? 6 : 16;
+        const int numCols = (currentStripType == ChannelStripComponent::StripType::Bus
+                          || currentStripType == ChannelStripComponent::StripType::Master) ? 6 : 16;
         const int availW = contentW - 20;
-        const int colW = std::clamp (availW / numCols, 44, 76);
+        const int colW = std::clamp (availW / numCols, std::min (44, std::max (24, availW / numCols)), 76);
         const int colStartX = contentX + 10 + (availW - colW * numCols) / 2;
 
         const int badgeH = compactH ? 26 : 34;

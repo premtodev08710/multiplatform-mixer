@@ -134,7 +134,7 @@ void SignalFlowDiagram::paint (juce::Graphics& g)
     {
         drawBlock (endX - 35.0f, "", 6);     // Fader
     }
-    else if (currentMode == StripMode::Bus || currentMode == StripMode::Matrix)
+    else if (currentMode == StripMode::Bus || currentMode == StripMode::Matrix || currentMode == StripMode::Master)
     {
         const float busX = endX - 110.0f;
         drawBlock (busX - 55.0f, "", 2);     // Filter/Curve
@@ -149,7 +149,7 @@ void SignalFlowDiagram::resized()
     const int startX = bounds.getX() + 10;
     const int endX = bounds.getRight() - 20;
 
-    const bool showFlowButtons = (currentMode == StripMode::Input || currentMode == StripMode::Bus || currentMode == StripMode::Matrix);
+    const bool showFlowButtons = (currentMode == StripMode::Input || currentMode == StripMode::Bus || currentMode == StripMode::Matrix || currentMode == StripMode::Master);
     swapButton.setVisible (showFlowButtons);
     preButton.setVisible (showFlowButtons);
     insButton.setVisible (showFlowButtons);
@@ -157,7 +157,7 @@ void SignalFlowDiagram::resized()
 
     if (showFlowButtons)
     {
-        if (currentMode == StripMode::Bus || currentMode == StripMode::Matrix)
+        if (currentMode == StripMode::Bus || currentMode == StripMode::Matrix || currentMode == StripMode::Master)
         {
             const int busX = endX - 120;
             swapButton.setBounds (busX - 14, 2, 46, 16);

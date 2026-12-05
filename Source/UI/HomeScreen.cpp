@@ -85,6 +85,9 @@ HomeScreen::HomeScreen (AudioEngine& eng, ProjectModel& proj)
 
     // 3. Master Strip
     masterStrip = std::make_unique<ChannelStripComponent> (0, engine, project, ChannelStripComponent::StripType::Master);
+    masterStrip->onOpenDetail = [this] (int) {
+        if (onOpenDetailStrip) onOpenDetailStrip (ChannelStripComponent::StripType::Master, 0);
+    };
     addAndMakeVisible (masterStrip.get());
 
     rebuildStrips();
@@ -244,6 +247,9 @@ void HomeScreen::rebuildStrips()
 
         auto stripM = std::make_unique<ChannelStripComponent> (
             0, engine, project, ChannelStripComponent::StripType::Master);
+        stripM->onOpenDetail = [this] (int) {
+            if (onOpenDetailStrip) onOpenDetailStrip (ChannelStripComponent::StripType::Master, 0);
+        };
         addAndMakeVisible (stripM.get());
         channelStrips.push_back (std::move (stripM));
     }
